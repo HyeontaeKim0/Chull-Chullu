@@ -43,6 +43,19 @@
   visibility: hidden;
 }
 
+/* 꾹 누른 채 움직일 때 글자가 선택되거나 그림이 끌려 나오지 않게 한다. */
+.mini,
+.overlay {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.mini img,
+.overlay img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
 /* 펼친 티켓 */
 .overlay {
   position: fixed;

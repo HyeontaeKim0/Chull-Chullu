@@ -109,6 +109,9 @@ export default function TicketCard({
             moved.current = false;
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
+          // 안드로이드의 길게 누르기 메뉴와 끌어 놓기를 막는다.
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
           onPointerMove={(e) => move(e.clientX, e.clientY)}
           onPointerUp={() => {
             if (start.current && !moved.current) setFlipped((v) => !v);
