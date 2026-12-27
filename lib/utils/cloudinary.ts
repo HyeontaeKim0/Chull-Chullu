@@ -53,10 +53,10 @@ export function getOgCloudinaryUrl(url: string): string {
   );
 }
 
-const BOARD_FOLDER = "soom/board/";
+const OUR_FOLDERS = ["soom/board/", "soom/ticket/"];
 
 /**
- * 게시판 사진 주소에서 Cloudinary의 public_id를 꺼낸다. 우리가 올린 폴더의 사진이 아니면 null.
+ * 게시판·티켓 사진 주소에서 Cloudinary의 public_id를 꺼낸다. 우리가 올린 폴더의 사진이 아니면 null.
  * 예) .../image/upload/v123/soom/board/abc.jpg → soom/board/abc
  */
 export function getBoardImagePublicId(url: string): string | null {
@@ -64,11 +64,12 @@ export function getBoardImagePublicId(url: string): string | null {
 
   try {
     const path = decodeURIComponent(new URL(url).pathname);
-    const start = path.indexOf(`/${BOARD_FOLDER}`);
-    if (start === -1) return null;
+    const folder = OUR_FOLDERS.find((name) => path.includes(`/${name}`));
+    if (!folder) return null;
+    const start = path.indexOf(`/${folder}`);
 
     const publicId = path.slice(start + 1).replace(/\.[a-z0-9]+$/i, "");
-    return publicId.length > BOARD_FOLDER.length ? publicId : null;
+    return publicId.length > folder.length ? publicId : null;
   } catch {
     return null;
   }

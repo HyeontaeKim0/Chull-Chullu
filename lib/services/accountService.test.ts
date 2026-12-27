@@ -6,6 +6,7 @@ const tx = {
   boardCommentLike: { findMany: vi.fn() },
   boardComment: { updateMany: vi.fn() },
   boardPostView: { deleteMany: vi.fn() },
+  ticket: { findMany: vi.fn() },
   user: { delete: vi.fn() },
 };
 
@@ -18,6 +19,7 @@ import { deleteAccount } from "./accountService";
 beforeEach(() => {
   vi.clearAllMocks();
   tx.boardPost.findMany.mockResolvedValue([]);
+  tx.ticket.findMany.mockResolvedValue([]);
   tx.boardPostLike.findMany.mockResolvedValue([]);
   tx.boardCommentLike.findMany.mockResolvedValue([]);
 });
@@ -55,14 +57,20 @@ describe("deleteAccount", () => {
     expect(tx.boardComment.updateMany).not.toHaveBeenCalled();
   });
 
-  it("지워진 글의 사진 주소를 모두 돌려준다", async () => {
+  it("지워진 글과 직관 티켓의 사진 주소를 모두 돌려준다", async () => {
     tx.boardPost.findMany.mockResolvedValue([
       { images: ["a.jpg", "b.jpg"] },
       { images: [] },
       { images: ["c.jpg"] },
     ]);
+    tx.ticket.findMany.mockResolvedValue([{ image: "t.jpg" }]);
 
-    await expect(deleteAccount("user1")).resolves.toEqual(["a.jpg", "b.jpg", "c.jpg"]);
+    await expect(deleteAccount("user1")).resolves.toEqual([
+      "a.jpg",
+      "b.jpg",
+      "c.jpg",
+      "t.jpg",
+    ]);
   });
 
   it("계정 삭제가 실패하면 오류를 그대로 던진다(트랜잭션이 되돌려진다)", async () => {

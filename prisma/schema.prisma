@@ -272,6 +272,8 @@ model Ticket {
   memo      String   @default("")
   /// sun, cloud, rain
   weather   String
+  /// 직관 사진의 Cloudinary 주소. 비어 있으면 구장 그림을 보여 준다.
+  image     String   @default("")
   createdAt DateTime @default(now())
 
   @@unique([userId, gameId])

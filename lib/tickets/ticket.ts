@@ -21,9 +21,11 @@ export type TicketData = {
   pitcher: string;
   memo: string;
   weather: string;
+  /** 직관 사진 주소. 없으면 빈 문자열. */
+  image: string;
 };
 
-export type NewTicket = Omit<TicketData, "id">;
+export type NewTicket = Omit<TicketData, "id" | "image">;
 
 export const isWeather = (value: unknown): value is Weather =>
   typeof value === "string" && Object.hasOwn(WEATHERS, value);

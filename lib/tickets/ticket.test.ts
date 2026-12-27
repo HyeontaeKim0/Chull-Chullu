@@ -45,6 +45,6 @@ describe("buildTicket", () => {
 describe("ticketResult", () => {
   it("응원팀 기준으로 승패를 낸다", () => {
     const ticket = build({ ...input }, {}, "hanwha");
-    expect(ticket.ok && ticketResult({ id: "1", ...ticket.value })).toBe("패");
+    expect(ticket.ok && ticketResult({ id: "1", image: "", ...ticket.value })).toBe("패");
   });
 });

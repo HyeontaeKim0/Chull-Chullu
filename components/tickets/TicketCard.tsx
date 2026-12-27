@@ -10,8 +10,8 @@ import {
 } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
-import { longDate, shortName } from "./format";
-import StadiumArt from "./StadiumArt";
+import { shortName } from "./format";
+import TicketFront from "./TicketFront";
 import styles from "./tickets.module.css";
 
 function Sky({ weather }: { weather: string }) {
@@ -66,10 +66,21 @@ export default function TicketCard({
     result === "무"
       ? null
       : `/stamps/${ticket.team}-${STAMP_FILE[result]}.webp`;
-  const teams = [
-    { code: ticket.home, score: ticket.homeScore, other: ticket.awayScore },
-    { code: ticket.away, score: ticket.awayScore, other: ticket.homeScore },
-  ];
+
+  const stamp = stampImage ? (
+    <Image
+      src={stampImage}
+      alt={result}
+      width={240}
+      height={240}
+      unoptimized
+      className={`${styles.stamp} ${styles.stampArt}`}
+    />
+  ) : (
+    <div className={`${styles.stamp} font-title text-2xl`} style={myColor}>
+      {result}
+    </div>
+  );
 
   const release = () => {
     start.current = null;
@@ -125,74 +136,11 @@ export default function TicketCard({
           }}
         >
           <div className={`${styles.face} ${styles.front}`}>
-            <div className={styles.body}>
-              <div className={styles.head}>
-                <div className={styles.sky}>
-                  <Sky weather={ticket.weather} />
-                </div>
-                <p className="text-xs opacity-80">
-                  {longDate(ticket.date)} {ticket.time} ·{" "}
-                  {WEATHERS[ticket.weather as Weather]}
-                </p>
-                <StadiumArt
-                  code={ticket.home}
-                  className="mt-auto h-auto w-[250px]"
-                />
-              </div>
-              <div className="mt-5 flex items-center justify-center gap-4">
-                {teams.map((side, i) => (
-                  <div key={side.code} className="contents">
-                    {i === 1 && (
-                      <span className="font-title text-3xl text-[#c3c9d1]">
-                        :
-                      </span>
-                    )}
-                    <div className="w-[72px] text-center">
-                      <strong
-                        className={`block font-title text-[56px] font-normal leading-none ${
-                          side.score < side.other ? "text-[#c3c9d1]" : ""
-                        }`}
-                      >
-                        {side.score}
-                      </strong>
-                      <span className="text-[13px] text-[#8b95a1]">
-                        {shortName(side.code)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2.5 px-20 text-center text-[13px] text-[#525a66]">
-                {stadium}
-              </p>
-
-              {stampImage ? (
-                <Image
-                  src={stampImage}
-                  alt={result}
-                  width={240}
-                  height={240}
-                  unoptimized
-                  className={`${styles.stamp} ${styles.stampArt}`}
-                />
-              ) : (
-                <div
-                  className={`${styles.stamp} font-title text-2xl`}
-                  style={myColor}
-                >
-                  {result}
-                </div>
-              )}
-            </div>
-            <div className={styles.stub}>
-              <div className="min-w-0">
-                <small className="block text-[11px] text-[#8b95a1]">좌석</small>
-                <b className="block truncate font-title text-lg font-normal">
-                  {ticket.seat || "-"}
-                </b>
-              </div>
-              <div className={styles.bars} />
-            </div>
+            <TicketFront
+              ticket={ticket}
+              sky={<Sky weather={ticket.weather} />}
+              stamp={stamp}
+            />
             <div className={styles.shine} />
           </div>
 

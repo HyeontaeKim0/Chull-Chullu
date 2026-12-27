@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { preload } from "react-dom";
 import type { Game } from "@/lib/games/games";
 import { LIMITS, WEATHERS, type Weather } from "@/lib/tickets/ticket";
@@ -26,30 +26,39 @@ export default function TicketForm({
   initialGameId: string;
   busy: boolean;
   error: string;
-  onSubmit: (body: Record<string, unknown>) => void;
+  onSubmit: (body: Record<string, unknown>, photo: File | null) => void;
   onCancel: () => void;
 }) {
   const [gameId, setGameId] = useState(initialGameId);
   const [weather, setWeather] = useState<Weather>("sun");
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const game = games.find((g) => g.id === gameId)!;
 
   // 발권 모션이 시작될 때 그림이 준비돼 있게 한다.
   preload(stadiumArt(game.home), { as: "image" });
+
+  // 미리 보기 주소는 바꾸거나 화면을 나갈 때 돌려준다.
+  useEffect(() => {
+    if (photo) return () => URL.revokeObjectURL(photo.url);
+  }, [photo]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const score = (name: string) =>
       data.get(name) === null ? undefined : Number(data.get(name));
-    onSubmit({
-      gameId,
-      weather,
-      homeScore: score("homeScore"),
-      awayScore: score("awayScore"),
-      seat: data.get("seat"),
-      pitcher: data.get("pitcher"),
-      memo: data.get("memo"),
-    });
+    onSubmit(
+      {
+        gameId,
+        weather,
+        homeScore: score("homeScore"),
+        awayScore: score("awayScore"),
+        seat: data.get("seat"),
+        pitcher: data.get("pitcher"),
+        memo: data.get("memo"),
+      },
+      photo?.file ?? null,
+    );
   };
 
   return (
@@ -120,6 +129,28 @@ export default function TicketForm({
         aria-label="메모"
         className={`${fieldClassName} resize-none`}
       />
+
+      <label className="flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed border-[#d4d8de] py-2.5 text-sm text-[#8b95a1]">
+        {photo && (
+          // 아직 올리기 전인 내 기기의 사진이라 next/image를 쓰지 않는다.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photo.url}
+            alt=""
+            className="h-12 w-20 rounded-lg object-cover"
+          />
+        )}
+        {photo ? "사진 바꾸기" : "직관 사진 넣기 (선택)"}
+        <input
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) setPhoto({ file, url: URL.createObjectURL(file) });
+          }}
+        />
+      </label>
 
       <div className="grid grid-cols-3 gap-2">
         {(Object.keys(WEATHERS) as Weather[]).map((key) => (

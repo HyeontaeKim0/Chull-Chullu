@@ -6,13 +6,17 @@ import { buildUserViewerKey } from "@/lib/viewTracking";
  * 연쇄 삭제가 못 하는 두 가지를 같은 트랜잭션에서 직접 처리한다.
  *  - 남의 글·댓글에 눌렀던 좋아요: 글·댓글에 저장된 좋아요 수를 하나씩 줄인다.
  *  - 조회 기록: 계정과 외래키로 이어져 있지 않고 viewerKey 문자열로만 이어진다.
- * 지워진 글에 있던 사진 주소를 돌려준다(저장소의 사진은 호출한 쪽에서 지운다).
+ * 지워진 글과 직관 티켓에 있던 사진 주소를 돌려준다(저장소의 사진은 호출한 쪽에서 지운다).
  */
 export async function deleteAccount(userId: string): Promise<string[]> {
   return prisma.$transaction(async (tx) => {
     const posts = await tx.boardPost.findMany({
       where: { authorId: userId },
       select: { images: true },
+    });
+    const tickets = await tx.ticket.findMany({
+      where: { userId, image: { not: "" } },
+      select: { image: true },
     });
     const postLikes = await tx.boardPostLike.findMany({
       where: { userId },
@@ -42,6 +46,9 @@ export async function deleteAccount(userId: string): Promise<string[]> {
     });
     await tx.user.delete({ where: { id: userId } });
 
-    return posts.flatMap((post) => post.images);
+    return [
+      ...posts.flatMap((post) => post.images),
+      ...tickets.map((ticket) => ticket.image),
+    ];
   });
 }

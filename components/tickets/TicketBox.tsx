@@ -12,7 +12,8 @@ import {
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./format";
-import StadiumArt, { stadiumArt } from "./StadiumArt";
+import { resizePhoto } from "./resizePhoto";
+import StadiumArt, { stadiumArt, ticketPhoto } from "./StadiumArt";
 import RecordSummary from "./RecordSummary";
 import TeamFilter from "./TeamFilter";
 import TicketCard from "./TicketCard";
@@ -55,6 +56,7 @@ export default function TicketBox({
   const [busy, setBusy] = useState(false);
   const [lifted, setLifted] = useState("");
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const current = tickets.find((t) => t.id === opened?.id);
   // 티켓을 만들 때 응원하던 팀들. 지금 응원팀을 맨 앞에 둔다.
@@ -80,7 +82,10 @@ export default function TicketBox({
 
   // 티켓을 열 때 그림이 늦게 뜨지 않도록 미리 받는다.
   for (const ticket of tickets)
-    preload(stadiumArt(ticket.home), { as: "image" });
+    preload(
+      ticket.image ? ticketPhoto(ticket.image) : stadiumArt(ticket.home),
+      { as: "image" },
+    );
 
   useEffect(() => {
     if (!current) return;
@@ -117,12 +122,58 @@ export default function TicketBox({
     }
   };
 
-  const create = async (body: Record<string, unknown>) => {
+  const setImage = (id: string, image: string) =>
+    setTickets((list) => list.map((t) => (t.id === id ? { ...t, image } : t)));
+
+  /** 사진을 줄여 올린다. 실패하면 이유를 돌려준다. */
+  const uploadPhoto = async (id: string, file: File) => {
+    const failed = "사진을 올리지 못했어요.";
+    try {
+      const body = new FormData();
+      body.append("file", await resizePhoto(file));
+      const response = await fetch(`/api/tickets/${id}/image`, {
+        method: "PUT",
+        body,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.image) return { error: data.error ?? failed };
+      return { image: data.image as string };
+    } catch {
+      return { error: failed };
+    }
+  };
+
+  const changePhoto = async (id: string, file: File) => {
+    setUploading(true);
+    const result = await uploadPhoto(id, file);
+    setUploading(false);
+    if (result.image === undefined) return alert(result.error);
+    setImage(id, result.image);
+    router.refresh();
+  };
+
+  const removePhoto = async (id: string) => {
+    if (!confirm("사진을 빼고 구장 그림으로 바꿀까요?")) return;
+    const { ok } = await request(`/api/tickets/${id}/image`, "DELETE");
+    if (!ok) return alert("사진을 빼지 못했어요.");
+    setImage(id, "");
+    router.refresh();
+  };
+
+  const create = async (body: Record<string, unknown>, photo: File | null) => {
     setBusy(true);
     setError("");
     const { ok, data } = await request("/api/tickets", "POST", body);
+    if (!ok) {
+      setBusy(false);
+      return setError(data.error ?? "티켓을 만들지 못했어요.");
+    }
+    // 발권 모션에 사진이 보이도록 먼저 올린다. 실패해도 티켓은 남는다.
+    const uploaded = photo ? await uploadPhoto(data.id, photo) : null;
     setBusy(false);
-    if (!ok) return setError(data.error ?? "티켓을 만들지 못했어요.");
+    if (uploaded?.error) {
+      alert(`${uploaded.error} 티켓에서 다시 넣을 수 있어요.`);
+    }
 
     const game = games.find((g) => g.id === body.gameId)!;
     const ticket: TicketData = {
@@ -139,6 +190,7 @@ export default function TicketBox({
       pitcher: String(body.pitcher).trim(),
       memo: String(body.memo).trim(),
       weather: String(body.weather),
+      image: uploaded?.image ?? "",
     };
     setTickets((list) =>
       [ticket, ...list].sort((a, b) => b.date.localeCompare(a.date)),
@@ -269,7 +321,7 @@ export default function TicketBox({
           <p className="mt-4 text-xs text-white/55">
             누르면 뒤집혀요. 누른 채 움직이면 기울어져요.
           </p>
-          <div className="mt-3 mb-auto flex gap-8 text-sm text-white/70">
+          <div className="mt-3 mb-auto flex gap-6 text-sm text-white/70">
             <button
               type="button"
               autoFocus
@@ -278,6 +330,33 @@ export default function TicketBox({
             >
               닫기
             </button>
+            <label className="cursor-pointer">
+              {uploading
+                ? "올리는 중"
+                : current.image
+                  ? "사진 바꾸기"
+                  : "사진 넣기"}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploading}
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) changePhoto(current.id, file);
+                }}
+              />
+            </label>
+            {current.image && !uploading && (
+              <button
+                type="button"
+                onClick={() => removePhoto(current.id)}
+                className="cursor-pointer"
+              >
+                사진 빼기
+              </button>
+            )}
             <button
               type="button"
               onClick={() => remove(current.id)}

@@ -35,6 +35,21 @@ function ensureCloudinaryConfig() {
 }
 
 export async function uploadBoardImage(file: File): Promise<string> {
+  return uploadImage(file, "soom/board");
+}
+
+/** 직관 사진. 긴 변을 1200px로 줄이고 촬영 정보(위치 등)를 지워 저장한다. */
+export async function uploadTicketImage(file: File): Promise<string> {
+  return uploadImage(file, "soom/ticket", [
+    { width: 1200, height: 1200, crop: "limit", flags: "force_strip" },
+  ]);
+}
+
+async function uploadImage(
+  file: File,
+  folder: string,
+  transformation?: Record<string, unknown>[],
+): Promise<string> {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     throw new ImageValidationError(
       "JPG, PNG, WEBP 이미지만 업로드할 수 있습니다.",
@@ -54,7 +69,8 @@ export async function uploadBoardImage(file: File): Promise<string> {
     (resolve, reject) => {
       const upload = cloudinary.uploader.upload_stream(
         {
-          folder: "soom/board",
+          folder,
+          transformation,
           // 익명 게시판: 이미지 URL이 그대로 공개되므로 사용자 id 등 식별 값을 파일명에 넣지 않는다.
           public_id: randomUUID(),
           resource_type: "image",
@@ -76,7 +92,7 @@ export async function uploadBoardImage(file: File): Promise<string> {
   return result.secure_url;
 }
 
-/** 게시판 사진을 Cloudinary에서 지운다. 우리 폴더의 사진이 아닌 주소는 건너뛴다. */
+/** 게시판·티켓 사진을 Cloudinary에서 지운다. 우리 폴더의 사진이 아닌 주소는 건너뛴다. */
 export async function deleteBoardImages(urls: string[]): Promise<void> {
   const publicIds = urls
     .map(getBoardImagePublicId)

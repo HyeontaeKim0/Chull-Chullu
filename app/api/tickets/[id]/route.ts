@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { deleteBoardImages } from "@/lib/services/cloudinaryService";
 import { isWeather } from "@/lib/tickets/ticket";
 
 type Context = { params: Promise<{ id: string }> };
@@ -32,8 +33,19 @@ export async function DELETE(_request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return unauthorized();
 
-  const { count } = await prisma.ticket.deleteMany({
-    where: { id: (await params).id, userId: session.user.id },
+  const where = { id: (await params).id, userId: session.user.id };
+  const ticket = await prisma.ticket.findFirst({
+    where,
+    select: { image: true },
   });
-  return count ? NextResponse.json({ success: true }) : notFound();
+  const { count } = await prisma.ticket.deleteMany({ where });
+  if (!count) return notFound();
+
+  // 티켓은 이미 지워졌다. 사진 삭제가 실패해도 기록만 남긴다.
+  try {
+    await deleteBoardImages([ticket?.image ?? ""]);
+  } catch (error) {
+    console.error("티켓 삭제 후 사진 삭제 실패", error);
+  }
+  return NextResponse.json({ success: true });
 }

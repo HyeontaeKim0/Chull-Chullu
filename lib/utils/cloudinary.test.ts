@@ -89,6 +89,14 @@ describe("getBoardImagePublicId", () => {
     );
   });
 
+  it("직관 사진 폴더도 지울 수 있게 꺼낸다", () => {
+    vi.stubEnv("CLOUDINARY_CLOUD_NAME", "mycloud");
+
+    expect(getBoardImagePublicId(`${base}/v1/soom/ticket/abc.jpg`)).toBe(
+      "soom/ticket/abc",
+    );
+  });
+
   it("우리 폴더가 아니거나 다른 클라우드, 잘못된 주소는 null이다", () => {
     vi.stubEnv("CLOUDINARY_CLOUD_NAME", "mycloud");
 
