@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { preload } from "react-dom";
 import type { Game } from "@/lib/games/games";
 import { LIMITS, WEATHERS, type Weather } from "@/lib/tickets/ticket";
 import { shortName } from "./format";
 import GamePicker from "./GamePicker";
+import { stadiumArt } from "./StadiumArt";
 
 const fieldClassName =
   "w-full rounded-xl border border-[#e1e4e9] bg-white px-3 py-2.5 text-base";
@@ -30,6 +32,9 @@ export default function TicketForm({
   const [gameId, setGameId] = useState(initialGameId);
   const [weather, setWeather] = useState<Weather>("sun");
   const game = games.find((g) => g.id === gameId)!;
+
+  // 발권 모션이 시작될 때 그림이 준비돼 있게 한다.
+  preload(stadiumArt(game.home), { as: "image" });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

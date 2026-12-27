@@ -11,6 +11,7 @@ import {
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./format";
+import StadiumArt from "./StadiumArt";
 import styles from "./tickets.module.css";
 
 function Sky({ weather }: { weather: string }) {
@@ -38,6 +39,9 @@ function Sky({ weather }: { weather: string }) {
   ));
 }
 
+/** 승·패는 팀 캐릭터 그림 도장. 무승부는 그림이 없어 글자 도장을 쓴다. */
+const STAMP_FILE = { 승: "win", 패: "lose" } as const;
+
 /** 앞뒤로 뒤집히고, 누른 채 움직이면 기울어지는 티켓. */
 export default function TicketCard({
   ticket,
@@ -55,7 +59,13 @@ export default function TicketCard({
 
   const result = ticketResult(ticket);
   const stadium = getStadiumLabel(ticket.home as TeamCode, ticket.date);
-  const color = { "--c": findTeam(ticket.team)!.color } as CSSProperties;
+  // 티켓 바탕은 다녀온 구장(홈팀) 색, 승패 도장만 내 팀 색이다.
+  const color = { "--c": findTeam(ticket.home)!.color } as CSSProperties;
+  const myColor = { "--c": findTeam(ticket.team)!.color } as CSSProperties;
+  const stampImage =
+    result === "무"
+      ? null
+      : `/stamps/${ticket.team}-${STAMP_FILE[result]}.webp`;
   const teams = [
     { code: ticket.home, score: ticket.homeScore, other: ticket.awayScore },
     { code: ticket.away, score: ticket.awayScore, other: ticket.homeScore },
@@ -121,12 +131,8 @@ export default function TicketCard({
                   {longDate(ticket.date)} {ticket.time} ·{" "}
                   {WEATHERS[ticket.weather as Weather]}
                 </p>
-                <Image
-                  src={`/stadiums/${ticket.home}.png`}
-                  alt=""
-                  width={406}
-                  height={245}
-                  unoptimized
+                <StadiumArt
+                  code={ticket.home}
                   className="mt-auto h-auto w-[250px]"
                 />
               </div>
@@ -156,9 +162,24 @@ export default function TicketCard({
               <p className="mt-2.5 px-20 text-center text-[13px] text-[#525a66]">
                 {stadium}
               </p>
-              <div className={`${styles.stamp} font-title text-2xl`}>
-                {result}
-              </div>
+
+              {stampImage ? (
+                <Image
+                  src={stampImage}
+                  alt={result}
+                  width={240}
+                  height={240}
+                  unoptimized
+                  className={`${styles.stamp} ${styles.stampArt}`}
+                />
+              ) : (
+                <div
+                  className={`${styles.stamp} font-title text-2xl`}
+                  style={myColor}
+                >
+                  {result}
+                </div>
+              )}
             </div>
             <div className={styles.stub}>
               <div className="min-w-0">

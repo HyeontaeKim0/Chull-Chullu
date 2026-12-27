@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { preload } from "react-dom";
 import type { Game } from "@/lib/games/games";
 import {
   ticketResult,
@@ -12,9 +12,23 @@ import {
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./format";
+import StadiumArt, { stadiumArt } from "./StadiumArt";
+import RecordSummary from "./RecordSummary";
+import TeamFilter from "./TeamFilter";
 import TicketCard from "./TicketCard";
 import TicketForm from "./TicketForm";
 import styles from "./tickets.module.css";
+
+function countResults(tickets: TicketData[]) {
+  const count = { 승: 0, 무: 0, 패: 0 };
+  for (const ticket of tickets) count[ticketResult(ticket)]++;
+  return count;
+}
+
+function recordText(tickets: TicketData[]) {
+  const { 승, 무, 패 } = countResults(tickets);
+  return `${승}승 ${무 ? `${무}무 ` : ""}${패}패`;
+}
 
 type Opened = { id: string; motion: "open" | "print" } | null;
 
@@ -43,11 +57,30 @@ export default function TicketBox({
   const [error, setError] = useState("");
 
   const current = tickets.find((t) => t.id === opened?.id);
-  const count = { 승: 0, 무: 0, 패: 0 };
-  for (const ticket of tickets) count[ticketResult(ticket)]++;
-  const record = `${count.승}승 ${count.무 ? `${count.무}무 ` : ""}${count.패}패`;
+  // 티켓을 만들 때 응원하던 팀들. 지금 응원팀을 맨 앞에 둔다.
+  const teams = [...new Set(tickets.map((t) => t.team))].sort(
+    (a, b) => Number(b === team) - Number(a === team),
+  );
+  const [unchecked, setUnchecked] = useState<string[]>([]);
+  const picked = teams.filter((t) => !unchecked.includes(t));
+  // 고른 팀의 티켓을 지워 남는 게 없으면 다시 전체를 보여 준다.
+  const checked = picked.length > 0 ? picked : teams;
+  const shown = tickets.filter((t) => checked.includes(t.team));
+  const toggle = (code: string) => {
+    // 마지막 하나는 풀지 않는다.
+    if (checked.length === 1 && checked[0] === code) return;
+    setUnchecked(
+      teams.filter((t) =>
+        t === code ? checked.includes(t) : !checked.includes(t),
+      ),
+    );
+  };
   // 아직 티켓이 없는 경기만 고를 수 있다.
   const open = games.filter((g) => !tickets.some((t) => t.gameId === g.id));
+
+  // 티켓을 열 때 그림이 늦게 뜨지 않도록 미리 받는다.
+  for (const ticket of tickets)
+    preload(stadiumArt(ticket.home), { as: "image" });
 
   useEffect(() => {
     if (!current) return;
@@ -111,6 +144,8 @@ export default function TicketBox({
       [ticket, ...list].sort((a, b) => b.date.localeCompare(a.date)),
     );
     setWriting(false);
+    // 방금 만든 티켓의 팀은 목록에 보여야 한다.
+    setUnchecked((list) => list.filter((t) => t !== team));
     setOpened({ id: ticket.id, motion: "print" });
     router.refresh();
   };
@@ -156,11 +191,20 @@ export default function TicketBox({
     <>
       {tickets.length > 0 ? (
         <>
-          <p className="text-sm text-[#8b95a1]">
-            내가 간 날 <b className="text-base text-[#111111]">{record}</b>
-          </p>
+          {teams.length > 1 && (
+            <TeamFilter teams={teams} checked={checked} onToggle={toggle} />
+          )}
+          <RecordSummary
+            count={countResults(shown)}
+            // 여러 팀을 함께 볼 때는 어느 한 팀의 색을 쓰지 않는다.
+            color={
+              checked.length === 1
+                ? findTeam(checked[0])!.color
+                : "var(--color-signature)"
+            }
+          />
           <ul className="pb-4">
-            {tickets.map((ticket) => (
+            {shown.map((ticket) => (
               <li key={ticket.id} className={styles.slot}>
                 <button
                   type="button"
@@ -182,14 +226,7 @@ export default function TicketBox({
                   <span className="text-xs opacity-75">
                     {getStadiumLabel(ticket.home as TeamCode, ticket.date)}
                   </span>
-                  <Image
-                    src={`/stadiums/${ticket.home}.png`}
-                    alt=""
-                    width={406}
-                    height={245}
-                    unoptimized
-                    className={styles.miniArt}
-                  />
+                  <StadiumArt code={ticket.home} className={styles.miniArt} />
                 </button>
               </li>
             ))}
@@ -226,7 +263,7 @@ export default function TicketBox({
           <TicketCard
             key={current.id}
             ticket={current}
-            record={record}
+            record={recordText(tickets.filter((t) => t.team === current.team))}
             onWeather={(weather) => changeWeather(current.id, weather)}
           />
           <p className="mt-4 text-xs text-white/55">

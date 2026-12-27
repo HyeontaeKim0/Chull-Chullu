@@ -54,7 +54,7 @@ export default async function StadiumListPage() {
                   className="flex items-center gap-3 rounded-xl border border-[#e5e5e5] bg-white py-3 pl-4 pr-3 hover:border-signature"
                 >
                   <Image
-                    src={`/stadiums/${art.code}.png`}
+                    src={`/stadiums/${art.code}.webp`}
                     alt=""
                     width={406}
                     height={245}
