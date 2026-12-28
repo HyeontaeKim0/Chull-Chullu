@@ -3,10 +3,10 @@ import Image from "next/image";
 import { WEATHERS, type TicketData, type Weather } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import type { TeamCode } from "@/lib/utils/teams";
-import { longDate, shortName } from "./format";
+import { longDate, shortName } from "../shared/format";
 import Loading from "./Loading";
-import StadiumArt, { ticketPhoto } from "./StadiumArt";
-import styles from "./tickets.module.css";
+import StadiumArt, { ticketPhoto } from "../shared/StadiumArt";
+import styles from "../tickets.module.css";
 
 /** 직관 사진. 다 받기 전에는 같은 자리에서 뼈대가 깜빡인다. */
 function Photo({ url }: { url: string }) {

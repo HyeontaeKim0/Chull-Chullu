@@ -1,5 +1,5 @@
 import { findTeam } from "@/lib/utils/teams";
-import { shortName } from "./format";
+import { shortName } from "../shared/format";
 
 /** 응원팀을 바꾼 적이 있으면, 어느 팀 때의 직관을 볼지 체크한다. */
 export default function TeamFilter({

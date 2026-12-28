@@ -6,8 +6,8 @@ import {
 } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
-import { longDate, shortName } from "./format";
-import { stadiumArt, ticketPhoto } from "./StadiumArt";
+import { longDate, shortName } from "../shared/format";
+import { stadiumArt, ticketPhoto } from "../shared/StadiumArt";
 import { doosan } from "./themes/doosan";
 import { kiwoom } from "./themes/kiwoom";
 import { kt } from "./themes/kt";

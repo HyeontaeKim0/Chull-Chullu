@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Game } from "@/lib/games/games";
-import { shortName, weekday } from "./format";
+import { shortName, weekday } from "../shared/format";
 
 const monthLabel = (month: string) =>
   `${month.slice(0, 4)}년 ${Number(month.slice(5))}월`;

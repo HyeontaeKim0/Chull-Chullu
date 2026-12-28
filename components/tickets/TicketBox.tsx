@@ -20,15 +20,15 @@ import {
 } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
-import { longDate, shortName } from "./format";
-import { resizePhoto } from "./resizePhoto";
-import StadiumArt, { stadiumArt, ticketPhoto } from "./StadiumArt";
-import RecordSummary from "./RecordSummary";
-import TeamFilter from "./TeamFilter";
-import TicketCard from "./TicketCard";
-import TicketForm from "./TicketForm";
+import { longDate, shortName } from "./shared/format";
+import { resizePhoto } from "./shared/resizePhoto";
+import StadiumArt, { stadiumArt, ticketPhoto } from "./shared/StadiumArt";
+import RecordSummary from "./box/RecordSummary";
+import TeamFilter from "./box/TeamFilter";
+import TicketCard from "./card/TicketCard";
+import TicketForm from "./form/TicketForm";
 import styles from "./tickets.module.css";
-import { saveTicket } from "./ticketImage";
+import { saveTicket } from "./art/ticketImage";
 
 function countResults(tickets: TicketData[]) {
   const count = { 승: 0, 무: 0, 패: 0 };

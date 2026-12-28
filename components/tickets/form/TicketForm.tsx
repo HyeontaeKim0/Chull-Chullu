@@ -4,10 +4,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { preload } from "react-dom";
 import type { Game } from "@/lib/games/games";
 import { LIMITS, WEATHERS, type Weather } from "@/lib/tickets/ticket";
-import { shortName } from "./format";
+import { shortName } from "../shared/format";
 import GamePicker from "./GamePicker";
-import { stadiumArt } from "./StadiumArt";
-import { printTheme } from "./printArt";
+import { stadiumArt } from "../shared/StadiumArt";
+import { printTheme } from "../art/printArt";
 
 const fieldClassName =
   "w-full rounded-xl border border-[#e1e4e9] bg-white px-3 py-2.5 text-base";

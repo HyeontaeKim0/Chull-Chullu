@@ -11,12 +11,12 @@ import {
 } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
-import { shortName } from "./format";
+import { shortName } from "../shared/format";
 import Loading from "./Loading";
 import PrintFront from "./PrintFront";
-import { printTheme } from "./printArt";
+import { printTheme } from "../art/printArt";
 import TicketFront from "./TicketFront";
-import styles from "./tickets.module.css";
+import styles from "../tickets.module.css";
 
 function Sky({ weather }: { weather: string }) {
   if (weather === "sun") return <i className={styles.sun} />;

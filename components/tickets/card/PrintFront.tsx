@@ -9,9 +9,9 @@ import {
   TICKET_W,
   TICKET_H,
   printTheme,
-} from "./printArt";
+} from "../art/printArt";
 import Loading from "./Loading";
-import styles from "./tickets.module.css";
+import styles from "../tickets.module.css";
 
 /** 전용 티켓 앞면. 한 장을 그린 뒤 위(본체)와 아래(뜯는 부분)에 나눠 담는다. */
 export default function PrintFront({
