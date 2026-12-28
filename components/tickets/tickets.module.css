@@ -284,7 +284,11 @@
 .stub.artStub {
   padding: 0;
   border: 0;
-  background: var(--c);
+}
+/* 바탕을 칠하면 화면을 줄였을 때 그림 가장자리로 1px 새어 나온다. */
+.body.artBody,
+.stub.artStub {
+  background: transparent;
 }
 .stamp.printStamp {
   right: 22px;
