@@ -10,6 +10,7 @@ import { longDate, shortName } from "./format";
 import { stadiumArt, ticketPhoto } from "./StadiumArt";
 import { doosan } from "./themes/doosan";
 import { kiwoom } from "./themes/kiwoom";
+import { kt } from "./themes/kt";
 import { samsung } from "./themes/samsung";
 import {
   EXTRA,
@@ -73,7 +74,7 @@ function barcode(
 }
 
 /** 전용 티켓이 있는 홈구장. 구장을 늘릴 때 themes에 파일을 만들고 여기에 더한다. */
-const THEMES = { samsung, doosan, kiwoom };
+const THEMES = { samsung, doosan, kiwoom, kt };
 
 export const printTheme = (home: string) =>
   Object.hasOwn(THEMES, home) ? THEMES[home as keyof typeof THEMES] : undefined;

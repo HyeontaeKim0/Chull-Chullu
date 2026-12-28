@@ -15,7 +15,7 @@ function silver(ctx: CanvasRenderingContext2D, rand: () => number) {
   const reach = Math.hypot(TICKET_W, TICKET_H) / 2;
 
   // 폭이 제각각인 넓은 빛 띠: 한쪽 가장자리는 또렷하고 반대쪽은 스며든다.
-  for (let x = -reach; x < reach; ) {
+  for (let x = -reach; x < reach;) {
     const wide = 14 + rand() * 42;
     const light = ctx.createLinearGradient(x, 0, x + wide, 0);
     light.addColorStop(0, `rgba(255,255,255,${0.3 + rand() * 0.45})`);
@@ -38,7 +38,7 @@ function silver(ctx: CanvasRenderingContext2D, rand: () => number) {
   ctx.restore();
 }
 
-/** 사진: 양옆과 아래를 흐리게 지워 둘레의 무늬가 비치게 한다. */
+/** 사진: 위쪽을 꽉 채우고 아래 끝만 바탕에 스며들게 한다. */
 function fadedLayer(photo: HTMLImageElement) {
   const height = 372 + EXTRA;
   const layer = document.createElement("canvas");
@@ -61,19 +61,13 @@ function fadedLayer(photo: HTMLImageElement) {
     height,
   );
 
+  // 아래만 흐려 정보 상자 뒤에서 직선으로 끊기지 않게 한다.
   ctx.globalCompositeOperation = "destination-in";
-  for (const [x1, y1, stops] of [
-    [TICKET_W, 0, [0, 0.14, 0.86, 1]],
-    [0, height, [0, 0.07, 0.72, 0.96]],
-  ] as const) {
-    const fade = ctx.createLinearGradient(0, 0, x1, y1);
-    fade.addColorStop(stops[0], "rgba(0,0,0,0)");
-    fade.addColorStop(stops[1], "#000");
-    fade.addColorStop(stops[2], "#000");
-    fade.addColorStop(stops[3], "rgba(0,0,0,0)");
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, 0, TICKET_W, height);
-  }
+  const fade = ctx.createLinearGradient(0, 0, 0, height);
+  fade.addColorStop(0.72, "#000");
+  fade.addColorStop(0.96, "rgba(0,0,0,0)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, TICKET_W, height);
   return layer;
 }
 
