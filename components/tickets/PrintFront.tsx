@@ -71,7 +71,7 @@ export default function PrintFront({
 
   return (
     <>
-      <div className={styles.body}>
+      <div className={styles.body} data-drawing={drawn === null || undefined}>
         <canvas ref={top} aria-hidden className={`${styles.art} ${loading}`} />
         <div className="relative h-[360px] overflow-hidden">
           <div

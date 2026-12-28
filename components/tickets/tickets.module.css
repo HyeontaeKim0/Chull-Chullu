@@ -401,6 +401,13 @@
   animation: nick 0.6s 1.65s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+/* 전용 티켓은 그림이 다 그려진 뒤에 도장 찍기와 뜯기를 시작한다. */
+.print:has([data-drawing]) .stamp,
+.print:has([data-drawing]) .tilt,
+.print:has([data-drawing]) .front .stub {
+  animation-play-state: paused;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -430,10 +437,11 @@
     transform: translateY(calc(-50vh - 60%));
   }
 }
+/* 더 크게 시작하면 티켓 가장자리에서 동그라미가 잘린다. */
 @keyframes stamp {
   from {
     opacity: 0;
-    transform: scale(3.4) rotate(12deg);
+    transform: scale(1.5) rotate(12deg);
   }
 }
 @keyframes shake {
