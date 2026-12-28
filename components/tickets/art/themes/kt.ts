@@ -60,7 +60,7 @@ export const kt: Theme = {
   nickname: "위즈",
   headline: "SUWON",
   ink: "#111113",
-  paper: "rgba(255,255,255,0.88)",
+  paper: "rgba(255,255,255,0.68)",
   accent: "#e60012",
   line: "rgba(255,255,255,0.7)",
   dots: "rgba(255,255,255,0.55)",

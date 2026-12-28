@@ -93,7 +93,7 @@ export const doosan: Theme = {
   nickname: "베어스",
   headline: "SEOUL",
   ink: "#131230",
-  paper: "rgba(255,255,255,0.84)",
+  paper: "rgba(255,255,255,0.68)",
   accent: "#ed1c24",
   line: "rgba(19,18,48,0.55)",
   dots: "rgba(19,18,48,0.4)",

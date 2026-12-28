@@ -203,7 +203,7 @@ export const kiwoom: Theme = {
   nickname: "히어로즈",
   headline: "영웅",
   ink: "#3a0616",
-  paper: "rgba(255,249,238,0.88)",
+  paper: "rgba(255,249,238,0.68)",
   accent: "#b38a3a",
   line: "rgba(243,220,158,0.85)",
   dots: "rgba(243,220,158,0.7)",

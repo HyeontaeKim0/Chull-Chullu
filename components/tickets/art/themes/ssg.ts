@@ -137,7 +137,7 @@ export const ssg: Theme = {
   nickname: "랜더스",
   headline: "INCHEON",
   ink: "#161616",
-  paper: "rgba(255,255,255,0.94)",
+  paper: "rgba(255,255,255,0.68)",
   accent: "#ce0e2d",
   line: "rgba(255,255,255,0.85)",
   dots: "rgba(255,255,255,0.65)",

@@ -155,7 +155,7 @@ export const lotte: Theme = {
   nickname: "자이언츠",
   headline: "BUSAN",
   ink: "#041e42",
-  paper: "rgba(255,255,255,0.9)",
+  paper: "rgba(255,255,255,0.68)",
   accent: "#d00f31",
   line: "rgba(255,255,255,0.65)",
   dots: "rgba(255,255,255,0.55)",
