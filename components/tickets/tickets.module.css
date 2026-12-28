@@ -70,7 +70,7 @@
   flex-direction: column;
   align-items: center;
   overflow: auto;
-  padding: 20px 0;
+  padding: 12px 0;
   background: rgb(17 19 24 / 0.97);
 }
 .wrap {
@@ -111,6 +111,74 @@
 @media (max-height: 700px) {
   .wrap.tall {
     zoom: 0.68;
+  }
+}
+/*
+ * 휴대폰에서는 더 크게: 화면 높이에서 버튼 자리(약 124px)를 빼고 들어가는 만큼 키운다.
+ * 위의 데스크톱 값을 덮는다.
+ */
+@media (max-width: 500px) {
+  .wrap {
+    zoom: 1.12;
+  }
+  .wrap.tall {
+    zoom: 1.12;
+  }
+}
+@media (max-width: 500px) and (max-height: 939px) {
+  .wrap {
+    zoom: 1.12;
+  }
+  .wrap.tall {
+    zoom: 1.06;
+  }
+}
+@media (max-width: 500px) and (max-height: 889px) {
+  .wrap {
+    zoom: 1.08;
+  }
+  .wrap.tall {
+    zoom: 0.99;
+  }
+}
+@media (max-width: 500px) and (max-height: 839px) {
+  .wrap {
+    zoom: 1.0;
+  }
+  .wrap.tall {
+    zoom: 0.92;
+  }
+}
+@media (max-width: 500px) and (max-height: 789px) {
+  .wrap {
+    zoom: 0.93;
+  }
+  .wrap.tall {
+    zoom: 0.85;
+  }
+}
+@media (max-width: 500px) and (max-height: 739px) {
+  .wrap {
+    zoom: 0.85;
+  }
+  .wrap.tall {
+    zoom: 0.78;
+  }
+}
+@media (max-width: 500px) and (max-height: 689px) {
+  .wrap {
+    zoom: 0.78;
+  }
+  .wrap.tall {
+    zoom: 0.72;
+  }
+}
+/* 아주 좁은 화면은 옆이 넘치지 않게 한다. */
+@media (max-width: 345px) {
+  .wrap,
+  .wrap.tall {
+    max-width: 300px;
+    zoom: 0.72;
   }
 }
 .tilt {

@@ -370,10 +370,10 @@ export default function TicketBox({
             onHeadline={(headline) => changeHeadline(current.id, headline)}
             busy={busyPhoto}
           />
-          <p className="mt-4 text-xs text-white/55">
+          <p className="mt-2 text-xs text-white/55">
             누르면 뒤집혀요. 누른 채 움직이면 기울어져요.
           </p>
-          <div className="mt-3 mb-auto flex shrink-0 rounded-2xl bg-white/10 p-1">
+          <div className="mt-2 mb-auto flex shrink-0 rounded-2xl bg-white/10 p-1">
             <button
               type="button"
               autoFocus
