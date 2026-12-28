@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { preload } from "react-dom";
+import { Download, ImageOff, ImagePlus, Trash2, X } from "lucide-react";
 import type { Game } from "@/lib/games/games";
 import {
   ticketResult,
@@ -322,64 +323,65 @@ export default function TicketBox({
           <p className="mt-4 text-xs text-white/55">
             누르면 뒤집혀요. 누른 채 움직이면 기울어져요.
           </p>
-          <div className="mt-3 mb-auto flex flex-col  gap-3 text-sm text-white/70">
-            <div className="flex items-center gap-6 justify-center">
+          <div className="mt-3 mb-auto flex shrink-0 rounded-2xl bg-white/10 p-1">
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setOpened(null)}
+              className={styles.action}
+            >
+              <X aria-hidden />
+              닫기
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                saveTicket(current).catch(() =>
+                  alert("이미지를 만들지 못했어요."),
+                )
+              }
+              className={styles.action}
+            >
+              <Download aria-hidden />
+              저장
+            </button>
+            <label className={styles.action}>
+              <ImagePlus aria-hidden />
+              {uploading
+                ? "올리는 중"
+                : current.image
+                  ? "사진 변경"
+                  : "사진 넣기"}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={uploading}
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) changePhoto(current.id, file);
+                }}
+              />
+            </label>
+            {current.image && !uploading && (
               <button
                 type="button"
-                autoFocus
-                onClick={() => setOpened(null)}
-                className="cursor-pointer"
+                onClick={() => removePhoto(current.id)}
+                className={styles.action}
               >
-                닫기
+                <ImageOff aria-hidden />
+                사진 빼기
               </button>
-              <button
-                type="button"
-                onClick={() =>
-                  saveTicket(current).catch(() =>
-                    alert("이미지를 만들지 못했어요."),
-                  )
-                }
-                className="cursor-pointer"
-              >
-                저장
-              </button>
-              <button
-                type="button"
-                onClick={() => remove(current.id)}
-                className="cursor-pointer"
-              >
-                삭제
-              </button>
-            </div>
-            <div className="flex items-center justify-center gap-5">
-              <label className="cursor-pointer">
-                {uploading
-                  ? "올리는 중"
-                  : current.image
-                    ? "이미지 변경"
-                    : "이미지 넣기"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={uploading}
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = "";
-                    if (file) changePhoto(current.id, file);
-                  }}
-                />
-              </label>
-              {current.image && !uploading && (
-                <button
-                  type="button"
-                  onClick={() => removePhoto(current.id)}
-                  className="cursor-pointer"
-                >
-                  이미지 빼기
-                </button>
-              )}
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => remove(current.id)}
+              className={styles.action}
+            >
+              <Trash2 aria-hidden />
+              삭제
+            </button>
           </div>
         </div>
       )}

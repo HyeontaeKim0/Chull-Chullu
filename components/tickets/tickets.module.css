@@ -220,6 +220,29 @@
   /* 점선 사이로 흰 바탕이 비치면 실선으로 보인다. */
   background: var(--c);
 }
+/* 펼친 티켓 아래의 버튼 막대 */
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 60px;
+  padding: 8px 0;
+  border-radius: 12px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.85);
+  cursor: pointer;
+}
+.action svg {
+  width: 20px;
+  height: 20px;
+}
+.action:active,
+.action:has(:focus-visible) {
+  background: rgb(255 255 255 / 0.12);
+}
+
 /* 손가락을 따라 움직이는 광택 */
 .shine {
   position: absolute;
