@@ -7,6 +7,7 @@ import {
   TICKET_W,
   TICKET_H,
 } from "./samsungArt";
+import Loading from "./Loading";
 import styles from "./tickets.module.css";
 
 /** 대구 홈 티켓 앞면. 한 장을 그린 뒤 위(본체)와 아래(뜯는 부분)에 나눠 담는다. */
@@ -21,7 +22,9 @@ export default function SamsungFront({
 }) {
   const top = useRef<HTMLCanvasElement>(null);
   const bottom = useRef<HTMLCanvasElement>(null);
-  const [done, setDone] = useState(false);
+  // 사진이나 큰 글자가 바뀌면 다시 그려질 때까지 알려 준다.
+  const [drawn, setDrawn] = useState<string | null>(null);
+  const wanted = `${ticket.image}|${ticket.headline}`;
 
   useEffect(() => {
     let stale = false;
@@ -50,15 +53,18 @@ export default function SamsungFront({
               canvas.height,
             );
         }
-        setDone(true);
+        setDrawn(`${ticket.image}|${ticket.headline}`);
       })
-      .catch((error) => console.error("티켓을 그리지 못했습니다.", error));
+      .catch((error) => {
+        console.error("티켓을 그리지 못했습니다.", error);
+        if (!stale) setDrawn(`${ticket.image}|${ticket.headline}`);
+      });
     return () => {
       stale = true;
     };
   }, [ticket]);
 
-  const loading = done ? "" : "animate-pulse bg-(--c)";
+  const loading = drawn === null ? "animate-pulse bg-(--c)" : "";
 
   return (
     <>
@@ -67,7 +73,13 @@ export default function SamsungFront({
         <div className="relative h-[360px] overflow-hidden">
           <div className={styles.sky}>{sky}</div>
         </div>
-        {stamp}
+        {/* 빈 티켓에 도장만 먼저 보이지 않게 한다. */}
+        <div className={drawn === null ? "invisible" : "contents"}>{stamp}</div>
+        {drawn !== wanted && (
+          <Loading
+            text={drawn === null ? "티켓 만드는 중" : "티켓 바꾸는 중"}
+          />
+        )}
         {/* 그림 안의 글자를 화면 읽기 프로그램에도 알린다. */}
         <p className="sr-only">
           {ticket.date} 대구 {ticket.homeScore} 대 {ticket.awayScore}

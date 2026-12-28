@@ -12,6 +12,7 @@ import {
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { shortName } from "./format";
+import Loading from "./Loading";
 import SamsungFront from "./SamsungFront";
 import TicketFront from "./TicketFront";
 import styles from "./tickets.module.css";
@@ -50,11 +51,14 @@ export default function TicketCard({
   record,
   onWeather,
   onHeadline,
+  busy,
 }: {
   ticket: TicketData;
   record: string;
   onWeather: (weather: Weather) => void;
   onHeadline: (headline: string) => void;
+  /** 사진을 올리거나 바꾸는 동안의 안내 문구 */
+  busy: string;
 }) {
   const [flipped, setFlipped] = useState(false);
   const tilt = useRef<HTMLDivElement>(null);
@@ -155,6 +159,7 @@ export default function TicketCard({
               stamp={stamp}
             />
             <div className={styles.shine} />
+            {busy && <Loading text={busy} />}
           </div>
 
           <div className={`${styles.face} ${styles.back}`} inert={!flipped}>

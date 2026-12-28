@@ -4,6 +4,7 @@ import { WEATHERS, type TicketData, type Weather } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import type { TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./format";
+import Loading from "./Loading";
 import StadiumArt, { ticketPhoto } from "./StadiumArt";
 import styles from "./tickets.module.css";
 
@@ -15,6 +16,7 @@ function Photo({ url }: { url: string }) {
     <div
       className={`${styles.photoTop} ${done ? "" : "animate-pulse bg-white/25"}`}
     >
+      {!done && <Loading text="사진 불러오는 중" />}
       <Image
         src={ticketPhoto(url)}
         alt=""

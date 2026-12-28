@@ -3,7 +3,14 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { preload } from "react-dom";
-import { Download, ImageOff, ImagePlus, Trash2, X } from "lucide-react";
+import {
+  Download,
+  ImageOff,
+  ImagePlus,
+  LoaderCircle,
+  Trash2,
+  X,
+} from "lucide-react";
 import type { Game } from "@/lib/games/games";
 import {
   ticketResult,
@@ -58,7 +65,9 @@ export default function TicketBox({
   const [busy, setBusy] = useState(false);
   const [lifted, setLifted] = useState("");
   const [error, setError] = useState("");
-  const [uploading, setUploading] = useState(false);
+  // 펼친 티켓에서 하고 있는 일. 비어 있으면 아무것도 안 하는 중이다.
+  const [busyPhoto, setBusyPhoto] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const current = tickets.find((t) => t.id === opened?.id);
   // 티켓을 만들 때 응원하던 팀들. 지금 응원팀을 맨 앞에 둔다.
@@ -146,9 +155,13 @@ export default function TicketBox({
   };
 
   const changePhoto = async (id: string, file: File) => {
-    setUploading(true);
+    setBusyPhoto(
+      tickets.find((t) => t.id === id)?.image
+        ? "사진 변경 중"
+        : "사진 올리는 중",
+    );
     const result = await uploadPhoto(id, file);
-    setUploading(false);
+    setBusyPhoto("");
     if (result.image === undefined) return alert(result.error);
     setImage(id, result.image);
     router.refresh();
@@ -156,7 +169,9 @@ export default function TicketBox({
 
   const removePhoto = async (id: string) => {
     if (!confirm("사진을 빼고 구장 그림으로 바꿀까요?")) return;
+    setBusyPhoto("사진 빼는 중");
     const { ok } = await request(`/api/tickets/${id}/image`, "DELETE");
+    setBusyPhoto("");
     if (!ok) return alert("사진을 빼지 못했어요.");
     setImage(id, "");
     router.refresh();
@@ -227,6 +242,16 @@ export default function TicketBox({
       setTickets(before);
       alert("글자를 바꾸지 못했어요.");
     }
+  };
+
+  const save = async (ticket: TicketData) => {
+    setSaving(true);
+    try {
+      await saveTicket(ticket);
+    } catch {
+      alert("이미지를 만들지 못했어요.");
+    }
+    setSaving(false);
   };
 
   const remove = async (id: string) => {
@@ -333,6 +358,7 @@ export default function TicketBox({
             record={recordText(tickets.filter((t) => t.team === current.team))}
             onWeather={(weather) => changeWeather(current.id, weather)}
             onHeadline={(headline) => changeHeadline(current.id, headline)}
+            busy={busyPhoto}
           />
           <p className="mt-4 text-xs text-white/55">
             누르면 뒤집혀요. 누른 채 움직이면 기울어져요.
@@ -349,27 +375,34 @@ export default function TicketBox({
             </button>
             <button
               type="button"
-              onClick={() =>
-                saveTicket(current).catch(() =>
-                  alert("이미지를 만들지 못했어요."),
-                )
-              }
+              disabled={saving || !!busyPhoto}
+              onClick={() => save(current)}
               className={styles.action}
             >
-              <Download aria-hidden />
-              저장
+              {saving ? (
+                <LoaderCircle aria-hidden className="animate-spin" />
+              ) : (
+                <Download aria-hidden />
+              )}
+              {saving ? "저장 중" : "저장"}
             </button>
             <label className={styles.action}>
-              <ImagePlus aria-hidden />
-              {uploading
-                ? "올리는 중"
+              {busyPhoto ? (
+                <LoaderCircle aria-hidden className="animate-spin" />
+              ) : (
+                <ImagePlus aria-hidden />
+              )}
+              {busyPhoto
+                ? current.image
+                  ? "변경 중"
+                  : "올리는 중"
                 : current.image
                   ? "사진 변경"
                   : "사진 넣기"}
               <input
                 type="file"
                 accept="image/*"
-                disabled={uploading}
+                disabled={!!busyPhoto}
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -378,9 +411,10 @@ export default function TicketBox({
                 }}
               />
             </label>
-            {current.image && !uploading && (
+            {current.image && (
               <button
                 type="button"
+                disabled={!!busyPhoto}
                 onClick={() => removePhoto(current.id)}
                 className={styles.action}
               >
