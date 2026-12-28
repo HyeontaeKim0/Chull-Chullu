@@ -274,7 +274,7 @@
   background: rgb(255 255 255 / 0.12);
 }
 
-/* 그림 한 장으로 그리는 티켓(대구) */
+/* 그림 한 장으로 그리는 전용 티켓 */
 .art {
   position: absolute;
   inset: 0;
@@ -286,9 +286,9 @@
   border: 0;
   background: var(--c);
 }
-.stamp.samsungStamp {
+.stamp.printStamp {
   right: 22px;
-  top: 456px;
+  top: 464px;
   width: 70px;
   height: 70px;
 }
@@ -368,6 +368,18 @@
   background: rgb(255 255 255 / 0.75);
   transform: rotate(12deg);
   animation: fall 0.8s linear infinite;
+}
+
+/* 은색 티켓: 흰 날씨는 안 보이고, 해는 오른쪽에 둔다. */
+.pale .sun {
+  left: auto;
+  right: 32px;
+}
+.pale .cloud {
+  background: #7f89a3;
+}
+.pale .drop {
+  background: rgb(60 74 110 / 0.6);
 }
 
 /* 열기와 발권: 올라오기, 또는 찍혀 나오고 도장 찍고 덜컥 */

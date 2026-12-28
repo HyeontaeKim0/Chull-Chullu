@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { preload } from "react-dom";
 import {
+  Check,
   Download,
   ImageOff,
   ImagePlus,
@@ -68,6 +69,7 @@ export default function TicketBox({
   // 펼친 티켓에서 하고 있는 일. 비어 있으면 아무것도 안 하는 중이다.
   const [busyPhoto, setBusyPhoto] = useState("");
   const [saving, setSaving] = useState(false);
+  const [savedId, setSavedId] = useState(""); // 방금 저장을 마친 티켓
 
   const current = tickets.find((t) => t.id === opened?.id);
   // 티켓을 만들 때 응원하던 팀들. 지금 응원팀을 맨 앞에 둔다.
@@ -108,6 +110,13 @@ export default function TicketBox({
       document.body.style.overflow = "";
     };
   }, [current]);
+
+  // "저장 완료"는 잠깐만 보여 준다.
+  useEffect(() => {
+    if (!savedId) return;
+    const timer = setTimeout(() => setSavedId(""), 2000);
+    return () => clearTimeout(timer);
+  }, [savedId]);
 
   // 들썩이는 모습이 보이도록 잠깐 뒤에 연다.
   const lift = (id: string) => {
@@ -246,8 +255,9 @@ export default function TicketBox({
 
   const save = async (ticket: TicketData) => {
     setSaving(true);
+    setSavedId("");
     try {
-      await saveTicket(ticket);
+      if (await saveTicket(ticket)) setSavedId(ticket.id);
     } catch {
       alert("이미지를 만들지 못했어요.");
     }
@@ -381,10 +391,18 @@ export default function TicketBox({
             >
               {saving ? (
                 <LoaderCircle aria-hidden className="animate-spin" />
+              ) : savedId === current.id ? (
+                <Check aria-hidden />
               ) : (
                 <Download aria-hidden />
               )}
-              {saving ? "저장 중" : "저장"}
+              <span aria-live="polite">
+                {saving
+                  ? "저장 중"
+                  : savedId === current.id
+                    ? "저장 완료"
+                    : "저장"}
+              </span>
             </button>
             <label className={styles.action}>
               {busyPhoto ? (

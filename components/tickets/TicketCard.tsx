@@ -13,7 +13,8 @@ import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { shortName } from "./format";
 import Loading from "./Loading";
-import SamsungFront from "./SamsungFront";
+import PrintFront from "./PrintFront";
+import { printTheme } from "./printArt";
 import TicketFront from "./TicketFront";
 import styles from "./tickets.module.css";
 
@@ -75,9 +76,10 @@ export default function TicketCard({
       ? null
       : `/stamps/${ticket.team}-${STAMP_FILE[result]}.webp`;
 
-  // 홈구장별 전용 앞면. 지금은 대구만 만들었다.
-  const Front = ticket.home === "samsung" ? SamsungFront : TicketFront;
-  const placement = ticket.home === "samsung" ? styles.samsungStamp : "";
+  // 홈구장별 전용 앞면. 아직 없는 구장은 공통 앞면을 쓴다.
+  const theme = printTheme(ticket.home);
+  const Front = theme ? PrintFront : TicketFront;
+  const placement = theme ? styles.printStamp : "";
   const stamp = stampImage ? (
     <Image
       src={stampImage}
@@ -121,7 +123,7 @@ export default function TicketCard({
 
   return (
     <div
-      className={`${styles.wrap} ${ticket.home === "samsung" ? styles.tall : ""}`}
+      className={`${styles.wrap} ${theme ? styles.tall : ""}`}
       style={color}
     >
       <div ref={tilt} className={styles.tilt}>
@@ -192,14 +194,14 @@ export default function TicketCard({
                     </button>
                   ))}
                 </dd>
-                {ticket.home === "samsung" && (
+                {theme && (
                   <>
                     <dt className="text-[#8b95a1]">큰 글자</dt>
                     <dd>
                       <input
                         defaultValue={ticket.headline}
                         maxLength={LIMITS.headline}
-                        placeholder="DAEGU"
+                        placeholder={theme.headline}
                         aria-label="티켓에 크게 넣을 글자"
                         // 다 적고 나가거나 Enter를 누르면 저장한다.
                         onBlur={(e) => {

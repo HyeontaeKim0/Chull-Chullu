@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { TicketData } from "@/lib/tickets/ticket";
+import { getStadiumLabel } from "@/lib/utils/stadiums";
+import type { TeamCode } from "@/lib/utils/teams";
 import {
-  drawSamsung,
+  drawPrint,
   TICKET_SCALE,
   TICKET_SPLIT,
   TICKET_W,
   TICKET_H,
-} from "./samsungArt";
+  printTheme,
+} from "./printArt";
 import Loading from "./Loading";
 import styles from "./tickets.module.css";
 
-/** 대구 홈 티켓 앞면. 한 장을 그린 뒤 위(본체)와 아래(뜯는 부분)에 나눠 담는다. */
-export default function SamsungFront({
+/** 전용 티켓 앞면. 한 장을 그린 뒤 위(본체)와 아래(뜯는 부분)에 나눠 담는다. */
+export default function PrintFront({
   ticket,
   sky,
   stamp,
@@ -29,7 +32,7 @@ export default function SamsungFront({
   useEffect(() => {
     let stale = false;
     const full = document.createElement("canvas");
-    drawSamsung(full, ticket, { stamp: false })
+    drawPrint(full, ticket, { stamp: false })
       .then(() => {
         if (stale) return;
         for (const [canvas, from, height] of [
@@ -71,7 +74,11 @@ export default function SamsungFront({
       <div className={styles.body}>
         <canvas ref={top} aria-hidden className={`${styles.art} ${loading}`} />
         <div className="relative h-[360px] overflow-hidden">
-          <div className={styles.sky}>{sky}</div>
+          <div
+            className={`${styles.sky} ${printTheme(ticket.home)!.pale ? styles.pale : ""}`}
+          >
+            {sky}
+          </div>
         </div>
         {/* 빈 티켓에 도장만 먼저 보이지 않게 한다. */}
         <div className={drawn === null ? "invisible" : "contents"}>{stamp}</div>
@@ -82,7 +89,8 @@ export default function SamsungFront({
         )}
         {/* 그림 안의 글자를 화면 읽기 프로그램에도 알린다. */}
         <p className="sr-only">
-          {ticket.date} 대구 {ticket.homeScore} 대 {ticket.awayScore}
+          {ticket.date} {getStadiumLabel(ticket.home as TeamCode, ticket.date)}{" "}
+          {ticket.homeScore} 대 {ticket.awayScore}
         </p>
       </div>
       <div className={`${styles.stub} ${styles.artStub}`}>

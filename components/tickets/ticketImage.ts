@@ -8,11 +8,12 @@ import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./format";
 import {
-  drawSamsung,
+  drawPrint,
+  printTheme,
   TICKET_H,
   TICKET_SCALE,
   TICKET_SPLIT,
-} from "./samsungArt";
+} from "./printArt";
 import { stadiumArt, ticketPhoto } from "./StadiumArt";
 
 const W = 300;
@@ -211,10 +212,10 @@ export async function drawTicket(ticket: TicketData): Promise<Blob> {
   );
 }
 
-/** 대구: 화면과 같은 그림에 홈을 파내고 둘레 여백을 붙인다. */
-async function drawSamsungImage(ticket: TicketData): Promise<Blob> {
+/** 전용 티켓: 화면과 같은 그림에 홈을 파내고 둘레 여백을 붙인다. */
+async function drawPrintImage(ticket: TicketData): Promise<Blob> {
   const art = document.createElement("canvas");
-  await drawSamsung(art, ticket, { stamp: true });
+  await drawPrint(art, ticket, { stamp: true });
 
   // 모서리를 둥글리고 양옆 홈을 파낸다.
   const cut = art.getContext("2d")!;
@@ -245,10 +246,13 @@ async function drawSamsungImage(ticket: TicketData): Promise<Blob> {
   );
 }
 
-/** 휴대폰은 공유 창(이미지 저장·카톡), 안 되면 파일로 내려받는다. */
+/**
+ * 휴대폰은 공유 창(이미지 저장·카톡), 안 되면 파일로 내려받는다.
+ * 공유 창을 그냥 닫으면 false.
+ */
 export async function saveTicket(ticket: TicketData) {
   const name = `ticket-${ticket.date}.png`;
-  const draw = ticket.home === "samsung" ? drawSamsungImage : drawTicket;
+  const draw = printTheme(ticket.home) ? drawPrintImage : drawTicket;
   const file = new File([await draw(ticket)], name, {
     type: "image/png",
   });
@@ -258,9 +262,10 @@ export async function saveTicket(ticket: TicketData) {
     navigator.canShare?.({ files: [file] })
   ) {
     try {
-      return await navigator.share({ files: [file] });
+      await navigator.share({ files: [file] });
+      return true;
     } catch (error) {
-      if ((error as Error).name === "AbortError") return; // 사용자가 닫음
+      if ((error as Error).name === "AbortError") return false; // 사용자가 닫음
     }
   }
   const url = URL.createObjectURL(file);
@@ -269,4 +274,5 @@ export async function saveTicket(ticket: TicketData) {
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }

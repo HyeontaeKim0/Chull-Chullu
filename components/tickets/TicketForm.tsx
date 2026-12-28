@@ -7,6 +7,7 @@ import { LIMITS, WEATHERS, type Weather } from "@/lib/tickets/ticket";
 import { shortName } from "./format";
 import GamePicker from "./GamePicker";
 import { stadiumArt } from "./StadiumArt";
+import { printTheme } from "./printArt";
 
 const fieldClassName =
   "w-full rounded-xl border border-[#e1e4e9] bg-white px-3 py-2.5 text-base";
@@ -153,12 +154,12 @@ export default function TicketForm({
         />
       </label>
 
-      {/* 큰 글자는 지금 대구 티켓에만 있다. */}
-      {game.home === "samsung" && (
+      {/* 큰 글자는 전용 티켓에만 있다. */}
+      {printTheme(game.home) && (
         <input
           name="headline"
           maxLength={LIMITS.headline}
-          placeholder="티켓에 크게 넣을 글자 (선택, 기본 DAEGU)"
+          placeholder={`티켓에 크게 넣을 글자 (선택, 기본 ${printTheme(game.home)!.headline})`}
           aria-label="티켓에 크게 넣을 글자"
           className={fieldClassName}
         />
