@@ -38,7 +38,7 @@ function Backdrop({ ticket, offset }: { ticket: TicketData; offset: number }) {
         // 사진이 없으면 팀 색 바탕에 구장 그림
         <StadiumArt
           code={ticket.home}
-          className="absolute left-1/2 top-16 h-auto w-[270px] max-w-none -translate-x-1/2"
+          className="absolute left-1/2 top-25 h-auto w-[285px] max-w-none -translate-x-1/2"
         />
       )}
     </div>
