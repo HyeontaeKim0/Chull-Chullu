@@ -75,7 +75,7 @@ export default function PrintFront({
         <canvas ref={top} aria-hidden className={`${styles.art} ${loading}`} />
         <div className="relative h-[360px] overflow-hidden">
           <div
-            className={`${styles.sky} ${printTheme(ticket.home)!.pale ? styles.pale : ""}`}
+            className={`${styles.sky} ${printTheme(ticket.home)!.pale ? styles.pale : ""} ${printTheme(ticket.home)!.night ? styles.night : ""}`}
           >
             {sky}
           </div>

@@ -37,6 +37,8 @@ export type Theme = {
   dots: string;
   /** 바탕이 밝으면 날씨 색을 진하게 쓴다. */
   pale: boolean;
+  /** 밤 배경이면 해를 띄우지 않는다. */
+  night?: boolean;
   /** 큰 글자를 그리기 전에 받아야 하는 글꼴 */
   headlineFont: (title: string) => string;
   /** 바탕, 사진, 큰 글자 */

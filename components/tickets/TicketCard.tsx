@@ -122,10 +122,7 @@ export default function TicketCard({
   };
 
   return (
-    <div
-      className={`${styles.wrap} ${theme ? styles.tall : ""}`}
-      style={color}
-    >
+    <div className={`${styles.wrap} ${theme ? styles.tall : ""}`} style={color}>
       <div ref={tilt} className={styles.tilt}>
         <div
           role="button"
