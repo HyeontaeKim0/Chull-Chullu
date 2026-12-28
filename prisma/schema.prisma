@@ -274,6 +274,8 @@ model Ticket {
   weather   String
   /// 직관 사진의 Cloudinary 주소. 비어 있으면 구장 그림을 보여 준다.
   image     String   @default("")
+  /// 티켓에 크게 넣을 글자. 비어 있으면 도시 이름을 쓴다.
+  headline  String   @default("")
   createdAt DateTime @default(now())
 
   @@unique([userId, gameId])

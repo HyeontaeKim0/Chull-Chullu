@@ -193,6 +193,7 @@ export default function TicketBox({
       memo: String(body.memo).trim(),
       weather: String(body.weather),
       image: uploaded?.image ?? "",
+      headline: String(body.headline).trim(),
     };
     setTickets((list) =>
       [ticket, ...list].sort((a, b) => b.date.localeCompare(a.date)),
@@ -213,6 +214,18 @@ export default function TicketBox({
     if (!ok) {
       setTickets(before);
       alert("날씨를 바꾸지 못했어요.");
+    }
+  };
+
+  const changeHeadline = async (id: string, headline: string) => {
+    const before = tickets;
+    setTickets((list) =>
+      list.map((t) => (t.id === id ? { ...t, headline } : t)),
+    );
+    const { ok } = await request(`/api/tickets/${id}`, "PATCH", { headline });
+    if (!ok) {
+      setTickets(before);
+      alert("글자를 바꾸지 못했어요.");
     }
   };
 
@@ -319,6 +332,7 @@ export default function TicketBox({
             ticket={current}
             record={recordText(tickets.filter((t) => t.team === current.team))}
             onWeather={(weather) => changeWeather(current.id, weather)}
+            onHeadline={(headline) => changeHeadline(current.id, headline)}
           />
           <p className="mt-4 text-xs text-white/55">
             누르면 뒤집혀요. 누른 채 움직이면 기울어져요.

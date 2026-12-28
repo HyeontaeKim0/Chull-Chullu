@@ -56,6 +56,7 @@ export default function TicketForm({
         seat: data.get("seat"),
         pitcher: data.get("pitcher"),
         memo: data.get("memo"),
+        headline: data.get("headline") ?? "",
       },
       photo?.file ?? null,
     );
@@ -151,6 +152,17 @@ export default function TicketForm({
           }}
         />
       </label>
+
+      {/* 큰 글자는 지금 대구 티켓에만 있다. */}
+      {game.home === "samsung" && (
+        <input
+          name="headline"
+          maxLength={LIMITS.headline}
+          placeholder="티켓에 크게 넣을 글자 (선택, 기본 DAEGU)"
+          aria-label="티켓에 크게 넣을 글자"
+          className={fieldClassName}
+        />
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         {(Object.keys(WEATHERS) as Weather[]).map((key) => (

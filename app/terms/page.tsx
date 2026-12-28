@@ -10,10 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalDoc
-      title="이용약관"
-      intro={`시행일 ${EFFECTIVE_DATE}`}
-    >
+    <LegalDoc title="이용약관" intro={`시행일 ${EFFECTIVE_DATE}`}>
       <LegalSection title="제1조 (목적)">
         <p>
           이 약관은 {SERVICE_NAME}(이하 “서비스”)가 제공하는 KBO 리그 경기 일정,
@@ -44,10 +41,10 @@ export default function TermsPage() {
 
       <LegalSection title="제4조 (익명 표시)">
         <p>
-          커뮤니티에서 작성자는 응원팀과 임의 번호로 만든 익명 이름으로 표시되며,
-          이메일과 Google 계정 이름은 다른 이용자에게 보이지 않습니다. 다만 법령에
-          따른 요청이 있거나 운영자가 불법 행위를 확인·조치해야 할 때에는 계정
-          정보를 확인할 수 있습니다.
+          커뮤니티에서 작성자는 응원팀과 임의 번호로 만든 익명 이름으로
+          표시되며, 이메일과 Google 계정 이름은 다른 이용자에게 보이지 않습니다.
+          다만 법령에 따른 요청이 있거나 운영자가 불법 행위를 확인·조치해야 할
+          때에는 계정 정보를 확인할 수 있습니다.
         </p>
       </LegalSection>
 
@@ -57,6 +54,7 @@ export default function TermsPage() {
             "게시물의 저작권은 작성자에게 있고, 내용에 대한 책임도 작성자에게 있습니다.",
             "작성자는 서비스 운영과 홍보(검색 노출, 링크 미리보기, 공유 화면 등)에 필요한 범위에서 게시물을 무상으로 이용하도록 허락합니다. 이 허락은 게시물을 삭제하거나 탈퇴하면 끝납니다. 다만 이미 다른 사람이 복사하거나 공유한 것까지 거둘 수는 없습니다.",
             "타인의 사진이나 글을 허락 없이 올려서는 안 됩니다.",
+            "직관 티켓에 올린 사진에도 제6조와 제7조가 적용됩니다. 티켓은 본인에게만 보이며, 서비스 홍보에 이용하지 않습니다.",
           ]}
         />
       </LegalSection>
@@ -89,8 +87,8 @@ export default function TermsPage() {
       <LegalSection title="제8조 (이용 종료와 탈퇴)">
         <p>
           이용자는 언제든지 탈퇴할 수 있습니다. 탈퇴하면 계정 정보와 함께 작성한
-          글·댓글·좋아요가 삭제됩니다. 자세한 내용은 개인정보처리방침을
-          확인해 주세요.
+          글·댓글·좋아요가 삭제됩니다. 자세한 내용은 개인정보처리방침을 확인해
+          주세요.
         </p>
       </LegalSection>
 
@@ -106,8 +104,8 @@ export default function TermsPage() {
 
       <LegalSection title="제10조 (약관의 변경)">
         <p>
-          약관을 바꿀 때에는 시행일 7일 전부터 서비스 화면에 알립니다. 이용자에게
-          불리한 변경은 30일 전에 알립니다.
+          약관을 바꿀 때에는 시행일 7일 전부터 서비스 화면에 알립니다.
+          이용자에게 불리한 변경은 30일 전에 알립니다.
         </p>
       </LegalSection>
 

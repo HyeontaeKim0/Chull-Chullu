@@ -7,6 +7,12 @@ import {
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./format";
+import {
+  drawSamsung,
+  TICKET_H,
+  TICKET_SCALE,
+  TICKET_SPLIT,
+} from "./samsungArt";
 import { stadiumArt, ticketPhoto } from "./StadiumArt";
 
 const W = 300;
@@ -205,10 +211,45 @@ export async function drawTicket(ticket: TicketData): Promise<Blob> {
   );
 }
 
+/** 대구: 화면과 같은 그림에 홈을 파내고 둘레 여백을 붙인다. */
+async function drawSamsungImage(ticket: TicketData): Promise<Blob> {
+  const art = document.createElement("canvas");
+  await drawSamsung(art, ticket, { stamp: true });
+
+  // 모서리를 둥글리고 양옆 홈을 파낸다.
+  const cut = art.getContext("2d")!;
+  cut.setTransform(TICKET_SCALE, 0, 0, TICKET_SCALE, 0, 0);
+  // 그릴 때 남은 색을 물려받지 않게 한다. 반투명한 색이면 그림 전체가 흐려진다.
+  cut.fillStyle = "#000";
+  cut.globalCompositeOperation = "destination-in";
+  cut.beginPath();
+  cut.roundRect(0, 0, W, TICKET_H, 20);
+  cut.fill();
+  cut.globalCompositeOperation = "destination-out";
+  for (const x of [0, W]) {
+    cut.beginPath();
+    cut.arc(x, TICKET_SPLIT, 13, 0, Math.PI * 2);
+    cut.fill();
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = art.width + PAD * 2 * TICKET_SCALE;
+  canvas.height = art.height + PAD * 2 * TICKET_SCALE;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#111318";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(art, PAD * TICKET_SCALE, PAD * TICKET_SCALE);
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject()), "image/png"),
+  );
+}
+
 /** 휴대폰은 공유 창(이미지 저장·카톡), 안 되면 파일로 내려받는다. */
 export async function saveTicket(ticket: TicketData) {
   const name = `ticket-${ticket.date}.png`;
-  const file = new File([await drawTicket(ticket)], name, {
+  const draw = ticket.home === "samsung" ? drawSamsungImage : drawTicket;
+  const file = new File([await draw(ticket)], name, {
     type: "image/png",
   });
 

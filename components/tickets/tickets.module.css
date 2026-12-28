@@ -50,6 +50,11 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* 아이폰은 선택을 막으면 입력칸에 글자를 못 넣는다. */
+.overlay input {
+  -webkit-user-select: text;
+  user-select: text;
+}
 .mini img,
 .overlay img {
   -webkit-user-drag: none;
@@ -84,6 +89,28 @@
 @media (max-height: 700px) {
   .wrap {
     zoom: 0.73;
+  }
+}
+/* 대구 티켓은 위쪽이 더 길다. 뒷면도 같은 길이다. */
+.wrap.tall {
+  height: 720px;
+}
+.tall .body {
+  height: 580px;
+}
+@media (max-height: 900px) {
+  .wrap.tall {
+    zoom: 0.9;
+  }
+}
+@media (max-height: 800px) {
+  .wrap.tall {
+    zoom: 0.8;
+  }
+}
+@media (max-height: 700px) {
+  .wrap.tall {
+    zoom: 0.68;
   }
 }
 .tilt {
@@ -241,6 +268,25 @@
 .action:active,
 .action:has(:focus-visible) {
   background: rgb(255 255 255 / 0.12);
+}
+
+/* 그림 한 장으로 그리는 티켓(대구) */
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stub.artStub {
+  padding: 0;
+  border: 0;
+  background: var(--c);
+}
+.stamp.samsungStamp {
+  right: 22px;
+  top: 456px;
+  width: 70px;
+  height: 70px;
 }
 
 /* 손가락을 따라 움직이는 광택 */

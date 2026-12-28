@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import {
+  LIMITS,
   ticketResult,
   WEATHERS,
   type TicketData,
@@ -11,6 +12,7 @@ import {
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { shortName } from "./format";
+import SamsungFront from "./SamsungFront";
 import TicketFront from "./TicketFront";
 import styles from "./tickets.module.css";
 
@@ -47,10 +49,12 @@ export default function TicketCard({
   ticket,
   record,
   onWeather,
+  onHeadline,
 }: {
   ticket: TicketData;
   record: string;
   onWeather: (weather: Weather) => void;
+  onHeadline: (headline: string) => void;
 }) {
   const [flipped, setFlipped] = useState(false);
   const tilt = useRef<HTMLDivElement>(null);
@@ -67,6 +71,9 @@ export default function TicketCard({
       ? null
       : `/stamps/${ticket.team}-${STAMP_FILE[result]}.webp`;
 
+  // 홈구장별 전용 앞면. 지금은 대구만 만들었다.
+  const Front = ticket.home === "samsung" ? SamsungFront : TicketFront;
+  const placement = ticket.home === "samsung" ? styles.samsungStamp : "";
   const stamp = stampImage ? (
     <Image
       src={stampImage}
@@ -74,10 +81,13 @@ export default function TicketCard({
       width={240}
       height={240}
       unoptimized
-      className={`${styles.stamp} ${styles.stampArt}`}
+      className={`${styles.stamp} ${styles.stampArt} ${placement}`}
     />
   ) : (
-    <div className={`${styles.stamp} font-title text-2xl`} style={myColor}>
+    <div
+      className={`${styles.stamp} ${placement} font-title text-2xl`}
+      style={myColor}
+    >
       {result}
     </div>
   );
@@ -106,7 +116,10 @@ export default function TicketCard({
   };
 
   return (
-    <div className={styles.wrap} style={color}>
+    <div
+      className={`${styles.wrap} ${ticket.home === "samsung" ? styles.tall : ""}`}
+      style={color}
+    >
       <div ref={tilt} className={styles.tilt}>
         <div
           role="button"
@@ -114,8 +127,8 @@ export default function TicketCard({
           aria-label="티켓 뒤집기"
           className={`${styles.card} ${flipped ? styles.flipped : ""}`}
           onPointerDown={(e) => {
-            // 날씨 버튼을 누를 때는 카드가 포인터를 가져가지 않는다.
-            if ((e.target as HTMLElement).closest("button")) return;
+            // 뒷면의 버튼과 입력칸을 누를 때는 카드가 포인터를 가져가지 않는다.
+            if ((e.target as HTMLElement).closest("button, input")) return;
             start.current = [e.clientX, e.clientY];
             moved.current = false;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -136,7 +149,7 @@ export default function TicketCard({
           }}
         >
           <div className={`${styles.face} ${styles.front}`}>
-            <TicketFront
+            <Front
               ticket={ticket}
               sky={<Sky weather={ticket.weather} />}
               stamp={stamp}
@@ -174,6 +187,28 @@ export default function TicketCard({
                     </button>
                   ))}
                 </dd>
+                {ticket.home === "samsung" && (
+                  <>
+                    <dt className="text-[#8b95a1]">큰 글자</dt>
+                    <dd>
+                      <input
+                        defaultValue={ticket.headline}
+                        maxLength={LIMITS.headline}
+                        placeholder="DAEGU"
+                        aria-label="티켓에 크게 넣을 글자"
+                        // 다 적고 나가거나 Enter를 누르면 저장한다.
+                        onBlur={(e) => {
+                          const next = e.target.value.trim();
+                          if (next !== ticket.headline) onHeadline(next);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.currentTarget.blur();
+                        }}
+                        className="w-full rounded-lg border border-[#e1e4e9] px-2.5 py-1 text-base"
+                      />
+                    </dd>
+                  </>
+                )}
               </dl>
               <p className="mt-5 max-h-24 overflow-hidden whitespace-pre-wrap break-words border-t border-[#eceef1] pt-4 text-sm leading-6">
                 {ticket.memo}

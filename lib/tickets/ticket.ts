@@ -5,7 +5,12 @@ import type { TeamCode } from "@/lib/utils/teams";
 export const WEATHERS = { sun: "맑음", cloud: "흐림", rain: "비" } as const;
 export type Weather = keyof typeof WEATHERS;
 
-export const LIMITS = { seat: 30, pitcher: 20, memo: 200 } as const;
+export const LIMITS = {
+  seat: 30,
+  pitcher: 20,
+  memo: 200,
+  headline: 12,
+} as const;
 
 export type TicketData = {
   id: string;
@@ -23,6 +28,8 @@ export type TicketData = {
   weather: string;
   /** 직관 사진 주소. 없으면 빈 문자열. */
   image: string;
+  /** 티켓에 크게 넣을 글자. 없으면 빈 문자열. */
+  headline: string;
 };
 
 export type NewTicket = Omit<TicketData, "id" | "image">;
@@ -69,8 +76,8 @@ export function buildTicket(
   }
   if (!isWeather(input.weather)) return fail("날씨를 골라 주세요.");
 
-  const text = { seat: "", pitcher: "", memo: "" };
-  for (const key of ["seat", "pitcher", "memo"] as const) {
+  const text = { seat: "", pitcher: "", memo: "", headline: "" };
+  for (const key of ["seat", "pitcher", "memo", "headline"] as const) {
     const value = typeof input[key] === "string" ? input[key].trim() : "";
     if (value.length > LIMITS[key]) return fail("글자 수가 너무 많아요.");
     text[key] = value;

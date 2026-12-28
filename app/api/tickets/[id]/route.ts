@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteBoardImages } from "@/lib/services/cloudinaryService";
-import { isWeather } from "@/lib/tickets/ticket";
+import { isWeather, LIMITS } from "@/lib/tickets/ticket";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -11,19 +11,31 @@ const unauthorized = () =>
 const notFound = () =>
   NextResponse.json({ error: "티켓이 없어요." }, { status: 404 });
 
-// PATCH /api/tickets/[id] — 날씨 바꾸기
+// PATCH /api/tickets/[id] — 날씨나 큰 글자 바꾸기
 export async function PATCH(request: Request, { params }: Context) {
   const session = await auth();
   if (!session?.user?.id) return unauthorized();
 
   const body = await request.json().catch(() => null);
-  if (!isWeather(body?.weather)) {
-    return NextResponse.json({ error: "날씨를 골라 주세요." }, { status: 400 });
+  const data: { weather?: string; headline?: string } = {};
+  if (isWeather(body?.weather)) data.weather = body.weather;
+  if (typeof body?.headline === "string") {
+    const headline = body.headline.trim();
+    if (headline.length > LIMITS.headline) {
+      return NextResponse.json(
+        { error: "글자 수가 너무 많아요." },
+        { status: 400 },
+      );
+    }
+    data.headline = headline;
+  }
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ error: "바꿀 내용이 없어요." }, { status: 400 });
   }
   // 본인 티켓만 바뀌도록 조건에 userId를 함께 건다.
   const { count } = await prisma.ticket.updateMany({
     where: { id: (await params).id, userId: session.user.id },
-    data: { weather: body.weather },
+    data,
   });
   return count ? NextResponse.json({ success: true }) : notFound();
 }
