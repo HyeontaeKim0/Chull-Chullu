@@ -243,9 +243,8 @@ export default function GameCalendar({
                     {dayGames?.map((g) => {
                       const result = getResult(g, teamCode);
                       return (
-                        <div className="flex items-center gap-1">
+                        <span className="flex items-center gap-1" key={g.id}>
                           <span
-                            key={g.id}
                             style={
                               result === "승"
                                 ? { color: mine.color }
@@ -268,7 +267,7 @@ export default function GameCalendar({
                               className="h-4 w-4 "
                             />
                           )}
-                        </div>
+                        </span>
                       );
                     })}
                   </span>
