@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { preload } from "react-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Ticket } from "lucide-react";
 import TeamCharacter, { characterSrc } from "@/components/team/TeamCharacter";
 import { buildMonthWeeks } from "@/lib/games/calendar";
 import {
@@ -25,12 +25,14 @@ export default function GameCalendar({
   teamCode,
   today,
   results,
+  ticketGameIds,
 }: {
   teamCode: TeamCode;
   /** KST 기준 YYYY-MM-DD. 서버에서 받아 하이드레이션 불일치를 막는다. */
   today: string;
   /** DB에 저장해 둔 경기 결과 */
   results: StoredResult[];
+  ticketGameIds: string[];
 }) {
   const mine = findTeam(teamCode)!;
   const start = getStartDate(teamCode, today);
@@ -42,6 +44,9 @@ export default function GameCalendar({
   const games = getGames(year, month, allGames).filter(
     (game) => game.home === teamCode || game.away === teamCode,
   );
+
+  const ticketed = new Set(ticketGameIds);
+
   // 더블헤더는 하루에 두 경기다.
   const gamesByDate = new Map<string, typeof games>();
   for (const game of games) {
@@ -154,11 +159,29 @@ export default function GameCalendar({
 
       {/* 선 없는 월 달력. 한 시리즈는 띠 하나로 이어 그린다(홈: 흰 바탕에 테두리, 원정: 팀 색 채움 — 흰 유니폼이 홈). */}
       <div className="rounded-xl bg-white px-1 py-2">
-        <div className="grid grid-cols-7 pb-1 text-center text-xs text-[#737373]">
+        <div className="flex items-center justify-end px-4 gap-2 mt-2">
+          <div className="flex items-center gap-2">
+            <div
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: mine.color }}
+            />
+            <span className="text-xs text-[#8b95a1]">원정 경기</span>
+          </div>
+          <span className="text-xs text-[#8b95a1]">·</span>
+          <div className="flex items-center gap-2">
+            <div
+              className="w-2 h-2 rounded-full bg-white border border-solid"
+              style={{ borderColor: mine.color }}
+            />
+            <span className="text-xs text-[#8b95a1]">홈 경기</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-7 pb-1 mt-5 text-center text-xs text-[#737373]">
           {WEEKDAYS.map((weekday) => (
             <span key={weekday}>{weekday}</span>
           ))}
         </div>
+
         {weeks.map((week, w) => (
           <div key={w} className="grid grid-cols-7 grid-rows-[auto_auto] py-1">
             {week.series.map((series) => (
@@ -181,11 +204,12 @@ export default function GameCalendar({
                 {findTeam(series.opponent)!.short}
               </div>
             ))}
+
             {week.days.map((date, i) => {
               if (!date) return null;
               const dayGames = gamesByDate.get(date);
               const isSelected = date === selected;
-
+              const attended = dayGames?.some((g) => ticketed.has(g.id));
               return (
                 <button
                   key={date}
@@ -219,21 +243,32 @@ export default function GameCalendar({
                     {dayGames?.map((g) => {
                       const result = getResult(g, teamCode);
                       return (
-                        <span
-                          key={g.id}
-                          style={
-                            result === "승" ? { color: mine.color } : undefined
-                          }
-                          className={
-                            result === "승"
-                              ? "font-extrabold"
-                              : result === "무"
-                                ? "text-[#525252]"
-                                : "text-[#a3a3a3]"
-                          }
-                        >
-                          {result ?? (g.canceled ? "취소" : "·")}
-                        </span>
+                        <div className="flex items-center gap-1">
+                          <span
+                            key={g.id}
+                            style={
+                              result === "승"
+                                ? { color: mine.color }
+                                : undefined
+                            }
+                            className={
+                              result === "승"
+                                ? "font-extrabold"
+                                : result === "무"
+                                  ? "text-[#525252]"
+                                  : "text-[#a3a3a3]"
+                            }
+                          >
+                            {result ?? (g.canceled ? "취소" : "·")}
+                          </span>
+                          {attended && (
+                            <Ticket
+                              aria-hidden
+                              style={{ color: mine.color }}
+                              className="h-4 w-4 "
+                            />
+                          )}
+                        </div>
                       );
                     })}
                   </span>
@@ -349,7 +384,14 @@ export default function GameCalendar({
               </div>
 
               {/* 지난 경기(또는 오늘)는 직관 티켓으로 남길 수 있다. */}
-              {!game.canceled && game.date <= today && (
+              {ticketed.has(game.id) ? (
+                <Link
+                  href={`/tickets?game=${encodeURIComponent(game.id)}`}
+                  className="mt-4 flex h-11 items-center justify-center rounded-xl border border-[#e1e4e9] text-sm font-bold"
+                >
+                  티켓 보기
+                </Link>
+              ) : (
                 <Link
                   href={`/tickets?game=${encodeURIComponent(game.id)}`}
                   className="mt-4 flex h-11 items-center justify-center rounded-xl border border-[#e1e4e9] text-sm font-bold"

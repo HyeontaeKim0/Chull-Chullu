@@ -8,6 +8,7 @@ import TeamPicker from "@/components/team/TeamPicker";
 import { getStoredResults } from "@/lib/games/results";
 import { getTodayKST } from "@/lib/utils/kstDate";
 import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "캘린더",
@@ -25,6 +26,14 @@ export default async function HomePage() {
   );
 
   const results = team ? await getStoredResults() : [];
+
+  // 비로그인은 티켓이 없다.
+  const tickets = session?.user?.id
+    ? await prisma.ticket.findMany({
+        where: { userId: session.user.id },
+        select: { gameId: true },
+      })
+    : [];
 
   return (
     <div className="flex flex-1 font-sans w-full">
@@ -48,6 +57,7 @@ export default async function HomePage() {
               teamCode={team.code}
               today={today}
               results={results}
+              ticketGameIds={tickets.map((ticket) => ticket.gameId)}
             />
           </>
         ) : (
