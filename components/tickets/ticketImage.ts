@@ -13,6 +13,7 @@ const W = 300;
 const H = 660;
 const SPLIT = 520; // 뜯는 선
 const SCALE = 3;
+const PAD = 40; // 티켓 둘레 여백
 
 const load = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -62,10 +63,11 @@ export async function drawTicket(ticket: TicketData): Promise<Blob> {
   );
 
   const canvas = document.createElement("canvas");
-  canvas.width = W * SCALE;
-  canvas.height = H * SCALE;
+  canvas.width = (W + PAD * 2) * SCALE;
+  canvas.height = (H + PAD * 2) * SCALE;
   const ctx = canvas.getContext("2d")!;
   ctx.scale(SCALE, SCALE);
+  ctx.translate(PAD, PAD); // 이후 좌표는 그대로 티켓 기준
   ctx.textBaseline = "middle";
 
   // 바탕
@@ -74,6 +76,8 @@ export async function drawTicket(ticket: TicketData): Promise<Blob> {
   ctx.clip();
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, W, H);
+  ctx.save(); // 여백을 칠하기 전에 clip을 풀 수 있게 저장
+  ctx.beginPath();
 
   // 사진(꽉 채워 자르기) 또는 구장 그림
   if (ticket.image) {
@@ -190,6 +194,11 @@ export async function drawTicket(ticket: TicketData): Promise<Blob> {
     ctx.arc(x, SPLIT, 13, 0, Math.PI * 2);
     ctx.fill();
   }
+  // clip과 합성 방식을 되돌리고, 티켓 뒤를 칠한다.
+  ctx.restore();
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.fillStyle = "#111318";
+  ctx.fillRect(-PAD, -PAD, W + PAD * 2, H + PAD * 2);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject()), "image/png"),
