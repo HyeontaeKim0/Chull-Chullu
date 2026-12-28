@@ -19,6 +19,7 @@ import TeamFilter from "./TeamFilter";
 import TicketCard from "./TicketCard";
 import TicketForm from "./TicketForm";
 import styles from "./tickets.module.css";
+import { saveTicket } from "./ticketImage";
 
 function countResults(tickets: TicketData[]) {
   const count = { 승: 0, 무: 0, 패: 0 };
@@ -321,49 +322,64 @@ export default function TicketBox({
           <p className="mt-4 text-xs text-white/55">
             누르면 뒤집혀요. 누른 채 움직이면 기울어져요.
           </p>
-          <div className="mt-3 mb-auto flex gap-6 text-sm text-white/70">
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setOpened(null)}
-              className="cursor-pointer"
-            >
-              닫기
-            </button>
-            <label className="cursor-pointer">
-              {uploading
-                ? "올리는 중"
-                : current.image
-                  ? "사진 바꾸기"
-                  : "사진 넣기"}
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploading}
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) changePhoto(current.id, file);
-                }}
-              />
-            </label>
-            {current.image && !uploading && (
+          <div className="mt-3 mb-auto flex flex-col  gap-3 text-sm text-white/70">
+            <div className="flex items-center gap-6 justify-center">
               <button
                 type="button"
-                onClick={() => removePhoto(current.id)}
+                autoFocus
+                onClick={() => setOpened(null)}
                 className="cursor-pointer"
               >
-                사진 빼기
+                닫기
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => remove(current.id)}
-              className="cursor-pointer"
-            >
-              삭제
-            </button>
+              <button
+                type="button"
+                onClick={() =>
+                  saveTicket(current).catch(() =>
+                    alert("이미지를 만들지 못했어요."),
+                  )
+                }
+                className="cursor-pointer"
+              >
+                저장
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(current.id)}
+                className="cursor-pointer"
+              >
+                삭제
+              </button>
+            </div>
+            <div className="flex items-center justify-center gap-5">
+              <label className="cursor-pointer">
+                {uploading
+                  ? "올리는 중"
+                  : current.image
+                    ? "이미지 변경"
+                    : "이미지 넣기"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploading}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file) changePhoto(current.id, file);
+                  }}
+                />
+              </label>
+              {current.image && !uploading && (
+                <button
+                  type="button"
+                  onClick={() => removePhoto(current.id)}
+                  className="cursor-pointer"
+                >
+                  이미지 빼기
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
