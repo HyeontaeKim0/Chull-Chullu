@@ -79,7 +79,8 @@ export default function TicketForm({
           onChange={setGameId}
         />
 
-        {game.homeScore === null ? (
+        {/* 점수가 있는 경기는 위의 "간 경기" 칸에 나오므로 다시 적지 않는다. */}
+        {game.homeScore === null && (
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -104,11 +105,6 @@ export default function TicketForm({
               </label>
             ))}
           </div>
-        ) : (
-          <p className="text-center font-title text-xl">
-            {shortName(game.home)} {game.homeScore} : {game.awayScore}{" "}
-            {shortName(game.away)}
-          </p>
         )}
 
         <div className="grid grid-cols-2 gap-2">

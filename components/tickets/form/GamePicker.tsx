@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { Game } from "@/lib/games/games";
 import { shortName, weekday } from "../shared/format";
+import GameCalendarSheet from "./GameCalendarSheet";
 
 const monthLabel = (month: string) =>
   `${month.slice(0, 4)}년 ${Number(month.slice(5))}월`;
@@ -57,33 +58,15 @@ export default function GamePicker({
   onChange: (id: string) => void;
 }) {
   const selected = games.find((g) => g.id === value)!;
-  const months = [...new Set(games.map((g) => g.date.slice(0, 7)))].sort();
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState(selected.date.slice(0, 7));
-  const index = months.indexOf(month);
-
-  const arrow = (step: -1 | 1, label: string, Icon: typeof ChevronLeft) => (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={!months[index + step]}
-      onClick={() => setMonth(months[index + step])}
-      className="cursor-pointer p-2 disabled:cursor-default disabled:opacity-25"
-    >
-      <Icon size={20} />
-    </button>
-  );
 
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-[#8b95a1]">간 경기</span>
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => {
-          setMonth(selected.date.slice(0, 7));
-          setOpen((v) => !v);
-        }}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
         className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#e1e4e9] py-2 pr-3 pl-1 text-left"
       >
         <span className="w-full min-w-0">
@@ -94,42 +77,20 @@ export default function GamePicker({
             <Row game={selected} team={team} />
           </span>
         </span>
-        <ChevronDown
-          size={18}
-          className={`shrink-0 text-[#8b95a1] ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronRight size={18} className="shrink-0 text-[#8b95a1]" />
       </button>
 
       {open && (
-        <div className="overflow-hidden rounded-xl border border-[#e1e4e9]">
-          <div className="flex items-center justify-between border-b border-[#eceef1] px-1">
-            {arrow(-1, "이전 달", ChevronLeft)}
-            <b className="text-sm">{monthLabel(month)}</b>
-            {arrow(1, "다음 달", ChevronRight)}
-          </div>
-          <ul className="max-h-72 overflow-y-auto">
-            {games
-              .filter((g) => g.date.startsWith(month))
-              .sort((a, b) => b.date.localeCompare(a.date))
-              .map((game) => (
-                <li key={game.id}>
-                  <button
-                    type="button"
-                    aria-pressed={game.id === value}
-                    onClick={() => {
-                      onChange(game.id);
-                      setOpen(false);
-                    }}
-                    className={`flex w-full cursor-pointer border-b border-[#eceef1] py-2 pr-3 pl-1 text-left ${
-                      game.id === value ? "bg-[#eef0f3]" : ""
-                    }`}
-                  >
-                    <Row game={game} team={team} />
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </div>
+        <GameCalendarSheet
+          games={games}
+          team={team}
+          value={value}
+          onSelect={(id) => {
+            onChange(id);
+            setOpen(false);
+          }}
+          onClose={() => setOpen(false)}
+        />
       )}
     </div>
   );
