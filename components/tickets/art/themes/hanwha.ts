@@ -124,7 +124,7 @@ export const hanwha: Theme = {
   nickname: "이글스",
   headline: "DAEJEON",
   ink: BLACK,
-  paper: "rgba(255,255,255,0.68)",
+  paper: "rgba(255,255,255,0.92)",
   accent: ORANGE,
   line: "rgba(255,255,255,0.8)",
   dots: "rgba(255,255,255,0.6)",
@@ -133,8 +133,15 @@ export const hanwha: Theme = {
   draw(ctx, { ticket, picture, headline, title, random }) {
     ctx.fillStyle = BLACK;
     ctx.fillRect(0, 0, TICKET_W, TICKET_H);
-    // 사진은 이 뒤에 그려서 무늬에 덮이지 않는다.
+    ctx.save();
+    // 사진이 있으면 무늬는 정보 상자 둘레에만 남겨 큰 글자 뒤를 비운다.
+    if (ticket.image) {
+      ctx.beginPath();
+      ctx.rect(0, 392, TICKET_W, TICKET_H);
+      ctx.clip();
+    }
     plumage(ctx, random(ticket.gameId + "feather"));
+    ctx.restore();
 
     if (ticket.image) {
       ctx.drawImage(fadedLayer(picture), 0, 0, TICKET_W, 372 + EXTRA);
