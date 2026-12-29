@@ -1,5 +1,12 @@
 import { Noto_Sans_KR } from "next/font/google";
-import { EXTRA, TICKET_H, TICKET_SCALE, TICKET_W, type Theme } from "./shared";
+import {
+  EXTRA,
+  TICKET_H,
+  TICKET_SCALE,
+  TICKET_W,
+  PHOTO_LIFT,
+  type Theme,
+} from "./shared";
 
 // 큰 글자에만 쓰는 아주 굵은 고딕. 한글 조각은 쓰는 글자만 그때 받는다.
 const speedFont = Noto_Sans_KR({ weight: "900", preload: false });
@@ -14,12 +21,12 @@ function facets(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, TICKET_W, TICKET_H);
 
   for (const [color, points] of [
-    ["rgba(70,0,10,0.35)", [0, 0, 190, 0, 60, 250, 0, 290]],
-    ["rgba(255,90,90,0.28)", [300, 20, 300, 170, 40, 330, 0, 250]],
-    ["rgba(70,0,10,0.28)", [300, 150, 300, 330, 130, 250]],
-    ["rgba(255,120,110,0.2)", [120, 0, 250, 0, 180, 190]],
-    ["rgba(70,0,10,0.3)", [0, 420, 300, 540, 300, 600, 0, 560]],
-    ["rgba(255,90,90,0.22)", [0, 640, 230, 500, 300, 720, 80, 720]],
+    ["rgba(45,0,6,0.7)", [0, 0, 190, 0, 60, 250, 0, 290]],
+    ["rgba(255,110,105,0.6)", [300, 20, 300, 170, 40, 330, 0, 250]],
+    ["rgba(45,0,6,0.6)", [300, 150, 300, 330, 130, 250]],
+    ["rgba(255,145,130,0.45)", [120, 0, 250, 0, 180, 190]],
+    ["rgba(45,0,6,0.7)", [0, 420, 300, 540, 300, 600, 0, 560]],
+    ["rgba(255,110,105,0.6)", [0, 640, 230, 500, 300, 720, 80, 720]],
   ] as const) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -41,7 +48,7 @@ function cutPhoto(ctx: CanvasRenderingContext2D, photo: HTMLImageElement) {
   ctx.moveTo(0, 0);
   ctx.lineTo(TICKET_W, 0);
   ctx.lineTo(TICKET_W, 322);
-  ctx.lineTo(176, 388);
+  ctx.lineTo(176, height - PHOTO_LIFT);
   ctx.lineTo(0, 352);
   ctx.clip();
   ctx.drawImage(
@@ -51,7 +58,7 @@ function cutPhoto(ctx: CanvasRenderingContext2D, photo: HTMLImageElement) {
     sw,
     sh,
     0,
-    0,
+    -PHOTO_LIFT,
     TICKET_W,
     height,
   );
@@ -62,7 +69,7 @@ function cutPhoto(ctx: CanvasRenderingContext2D, photo: HTMLImageElement) {
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.moveTo(0, 352);
-  ctx.lineTo(176, 388);
+  ctx.lineTo(176, height - PHOTO_LIFT);
   ctx.lineTo(TICKET_W, 322);
   ctx.stroke();
 }

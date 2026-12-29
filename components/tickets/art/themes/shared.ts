@@ -6,6 +6,11 @@ export const EXTRA = 60;
 export const TICKET_H = 660 + EXTRA;
 export const TICKET_SPLIT = 520 + EXTRA; // 뜯는 선
 export const TICKET_SCALE = 3;
+/**
+ * 올린 사진을 이만큼 위로 올려 그린다.
+ * 직관 사진은 사람이 아래쪽에 있는 일이 많아, 그대로 두면 글자에 가린다.
+ */
+export const PHOTO_LIFT = 48;
 
 /** 위쪽 그림을 그릴 때 구장 파일이 받는 것 */
 export type ArtInput = {

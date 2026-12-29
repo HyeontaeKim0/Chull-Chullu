@@ -1,4 +1,11 @@
-import { EXTRA, TICKET_H, TICKET_SCALE, TICKET_W, type Theme } from "./shared";
+import {
+  EXTRA,
+  TICKET_H,
+  TICKET_SCALE,
+  TICKET_W,
+  PHOTO_LIFT,
+  type Theme,
+} from "./shared";
 
 /** 은색 바탕의 무늬: 모두 같은 방향으로 비스듬히 흐르는 빗살 */
 function silver(ctx: CanvasRenderingContext2D, rand: () => number) {
@@ -56,7 +63,7 @@ function fadedLayer(photo: HTMLImageElement) {
     sw,
     sh,
     0,
-    0,
+    -PHOTO_LIFT,
     TICKET_W,
     height,
   );
@@ -64,8 +71,8 @@ function fadedLayer(photo: HTMLImageElement) {
   // 아래만 흐려 정보 상자 뒤에서 직선으로 끊기지 않게 한다.
   ctx.globalCompositeOperation = "destination-in";
   const fade = ctx.createLinearGradient(0, 0, 0, height);
-  fade.addColorStop(0.72, "#000");
-  fade.addColorStop(0.96, "rgba(0,0,0,0)");
+  fade.addColorStop(0.66, "#000");
+  fade.addColorStop((height - PHOTO_LIFT) / height, "rgba(0,0,0,0)");
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, TICKET_W, height);
   return layer;

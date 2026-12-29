@@ -1,5 +1,12 @@
 import { East_Sea_Dokdo } from "next/font/google";
-import { EXTRA, TICKET_H, TICKET_SCALE, TICKET_W, type Theme } from "./shared";
+import {
+  EXTRA,
+  TICKET_H,
+  TICKET_SCALE,
+  TICKET_W,
+  PHOTO_LIFT,
+  type Theme,
+} from "./shared";
 
 // 큰 글자에만 쓰는 붓글씨. 한글 조각은 쓰는 글자만 그때 받는다.
 const brushFont = East_Sea_Dokdo({ weight: "400", preload: false });
@@ -47,7 +54,7 @@ function photoLayer(photo: HTMLImageElement, rand: () => number) {
     sw,
     sh,
     0,
-    0,
+    -PHOTO_LIFT,
     TICKET_W,
     height,
   );
@@ -57,7 +64,10 @@ function photoLayer(photo: HTMLImageElement, rand: () => number) {
   ctx.moveTo(0, 0);
   ctx.lineTo(TICKET_W, 0);
   for (let x = TICKET_W; x >= 0; x -= 6) {
-    ctx.lineTo(x, 332 + EXTRA + (TICKET_W - x) * 0.09 + rand() * 13);
+    ctx.lineTo(
+      x,
+      332 + EXTRA - PHOTO_LIFT + (TICKET_W - x) * 0.09 + rand() * 13,
+    );
   }
   ctx.closePath();
   ctx.fill();
@@ -148,8 +158,13 @@ export const samsung: Theme = {
 
     if (ticket.image) {
       ctx.drawImage(photoLayer(picture, rand), 0, 0, TICKET_W, 372 + EXTRA);
-      brush(ctx, rand, [-30, 392 + EXTRA, 250, 26], "rgba(255,255,255,0.8)");
-      brush(ctx, rand, [110, 372 + EXTRA, 240, 22], color);
+      brush(
+        ctx,
+        rand,
+        [-30, 392 + EXTRA - PHOTO_LIFT, 250, 26],
+        "rgba(255,255,255,0.8)",
+      );
+      brush(ctx, rand, [110, 372 + EXTRA - PHOTO_LIFT, 240, 22], color);
     } else {
       ctx.drawImage(picture, 8, 76 + EXTRA / 2, 284, (284 * 245) / 406);
     }

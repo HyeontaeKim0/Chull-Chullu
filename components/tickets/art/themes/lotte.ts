@@ -1,5 +1,12 @@
 import { Gugi } from "next/font/google";
-import { EXTRA, TICKET_H, TICKET_SCALE, TICKET_W, type Theme } from "./shared";
+import {
+  EXTRA,
+  TICKET_H,
+  TICKET_SCALE,
+  TICKET_W,
+  PHOTO_LIFT,
+  type Theme,
+} from "./shared";
 
 // 큰 글자에만 쓰는 글꼴. 한글 조각은 쓰는 글자만 그때 받는다.
 const signFont = Gugi({ weight: "400", preload: false });
@@ -105,7 +112,7 @@ function fadedLayer(photo: HTMLImageElement) {
     sw,
     sh,
     0,
-    0,
+    -PHOTO_LIFT,
     TICKET_W,
     height,
   );

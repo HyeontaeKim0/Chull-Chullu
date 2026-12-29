@@ -1,5 +1,12 @@
 import { Do_Hyeon } from "next/font/google";
-import { EXTRA, TICKET_H, TICKET_SCALE, TICKET_W, type Theme } from "./shared";
+import {
+  EXTRA,
+  TICKET_H,
+  TICKET_SCALE,
+  TICKET_W,
+  PHOTO_LIFT,
+  type Theme,
+} from "./shared";
 
 // 큰 글자에만 쓰는 글꼴. 한글 조각은 쓰는 글자만 그때 받는다.
 const posterFont = Do_Hyeon({ weight: "400", preload: false });
@@ -22,7 +29,7 @@ function fadedLayer(photo: HTMLImageElement) {
     sw,
     sh,
     0,
-    0,
+    -PHOTO_LIFT,
     TICKET_W,
     height,
   );
@@ -30,8 +37,8 @@ function fadedLayer(photo: HTMLImageElement) {
   // 아래만 흐려 정보 상자 뒤에서 직선으로 끊기지 않게 한다.
   ctx.globalCompositeOperation = "destination-in";
   const fade = ctx.createLinearGradient(0, 0, 0, height);
-  fade.addColorStop(0.62, "#000");
-  fade.addColorStop(0.96, "rgba(0,0,0,0)");
+  fade.addColorStop(0.58, "#000");
+  fade.addColorStop((height - PHOTO_LIFT) / height, "rgba(0,0,0,0)");
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, TICKET_W, height);
   return layer;
