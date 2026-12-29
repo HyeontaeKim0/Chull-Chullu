@@ -70,6 +70,15 @@ body {
   font-family: var(--font-sans);
 }
 
+/* 상태 표시줄까지 넓힌 홈 화면 앱은, 로딩처럼 내용이 짧으면 화면 높이를 그만큼 작게 잡아
+   하단 탭이 위로 떠오른다. 문서를 늘 화면 전체 높이 이상으로 둔다. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    min-height: 100vh;
+  }
+}
+
 /* 눈이 내리는 동안 맨 위 막대를 살짝 어둡게 해 흰 눈이 보이게 한다. 맨 위가 가장 진하고 아래로 서서히 바탕색이 된다.
    버튼은 흐려지지 않도록 눈 레이어가 아니라 막대 배경에 칠한다. */
 @media (prefers-reduced-motion: no-preference) {
