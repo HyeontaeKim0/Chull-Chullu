@@ -46,6 +46,8 @@ export default function CommentItem({
   );
   const [isLiked, setIsLiked] = useState(comment.isLiked ?? false);
   const [isLikePending, setIsLikePending] = useState(false);
+  // 화면을 열 때가 아니라 방금 눌러서 좋아요가 됐을 때만 하트가 튄다.
+  const [justLiked, setJustLiked] = useState(false);
 
   const handleToggleLike = async () => {
     if (!ensureAuth()) return;
@@ -63,6 +65,7 @@ export default function CommentItem({
           commentLikeCount: number;
         };
         setIsLiked(liked);
+        setJustLiked(liked);
         setCommentLikeCount(nextCount);
         onLikeUpdated(comment.id, liked, nextCount);
       } else {
@@ -227,6 +230,7 @@ export default function CommentItem({
           aria-label={isLiked ? "좋아요 취소" : "좋아요"}
         >
           <svg
+            className={justLiked ? "motion-safe:animate-pop" : undefined}
             width="12"
             height="12"
             viewBox="0 0 24 24"

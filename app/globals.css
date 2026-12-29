@@ -25,6 +25,24 @@
   --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-title: var(--font-heading), var(--font-sans);
+
+  /* 누른 것에 반응하는 짧은 모션. 좋아요 하트와 하단 탭 아이콘에 쓴다. */
+  --animate-pop: pop 0.4s ease-out;
+  --animate-tap: tap 0.25s ease-out;
+
+  @keyframes pop {
+    40% {
+      transform: scale(1.45);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+  }
+  @keyframes tap {
+    40% {
+      transform: scale(0.8);
+    }
+  }
 }
 
 body {

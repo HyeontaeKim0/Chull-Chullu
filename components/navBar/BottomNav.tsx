@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -13,6 +14,12 @@ export default function BottomNav() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const loginModalState = useOverlayState();
+  // 방금 누른 탭. 아이콘이 한 번 눌렸다 돌아온다.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const tapProps = (href: string) => ({
+    className: `flex ${tapped === href ? "motion-safe:animate-tap" : ""}`,
+    onAnimationEnd: () => setTapped(null),
+  });
 
   return (
     <>
@@ -27,10 +34,15 @@ export default function BottomNav() {
                 <button
                   key={item.href}
                   type="button"
-                  onClick={loginModalState.open}
+                  onClick={() => {
+                    setTapped(item.href);
+                    loginModalState.open();
+                  }}
                   className={navItemClassName}
                 >
-                  <Icon className="text-[#737373] group-active:text-signature" />
+                  <span {...tapProps(item.href)}>
+                    <Icon className="text-[#737373] group-active:text-signature" />
+                  </span>
                   <span className="text-[10px] font-semibold text-[#737373] group-active:text-signature">
                     {item.label}
                   </span>
@@ -42,15 +54,18 @@ export default function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setTapped(item.href)}
                 className={navItemClassName}
               >
-                <Icon
-                  className={
-                    isActive
-                      ? "text-signature"
-                      : "text-[#737373] group-active:text-signature"
-                  }
-                />
+                <span {...tapProps(item.href)}>
+                  <Icon
+                    className={
+                      isActive
+                        ? "text-signature"
+                        : "text-[#737373] group-active:text-signature"
+                    }
+                  />
+                </span>
                 <span
                   className={`text-[10px] font-semibold ${
                     isActive

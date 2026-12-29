@@ -22,6 +22,8 @@ export default function LikeShareBar({
   const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [isLiked, setIsLiked] = useState(initialIsLiked);
   const [isLikePending, setIsLikePending] = useState(false);
+  // 화면을 열 때가 아니라 방금 눌러서 좋아요가 됐을 때만 하트가 튄다.
+  const [justLiked, setJustLiked] = useState(false);
 
   const handleToggleLike = async () => {
     if (!ensureAuth()) return;
@@ -33,6 +35,7 @@ export default function LikeShareBar({
       if (res.ok) {
         const { liked, likeCount: nextLikeCount } = await res.json();
         setIsLiked(liked);
+        setJustLiked(liked);
         setLikeCount(nextLikeCount);
       } else {
         const { error } = await res.json();
@@ -55,6 +58,7 @@ export default function LikeShareBar({
         aria-label={isLiked ? "좋아요 취소" : "좋아요"}
       >
         <svg
+          className={justLiked ? "motion-safe:animate-pop" : undefined}
           width="13"
           height="13"
           viewBox="0 0 24 24"
