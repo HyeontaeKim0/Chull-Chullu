@@ -37,10 +37,19 @@
   /* 누른 것에 반응하는 짧은 모션. 좋아요 하트와 하단 탭 아이콘에 쓴다. */
   --animate-pop: pop 0.4s ease-out;
   --animate-tap: tap 0.25s ease-out;
-  /* 비시즌 캘린더에 내리는 눈. 길이는 눈송이마다 따로 준다. */
-  --animate-snow: snow 10s linear infinite;
+  /* 캘린더 위쪽에 내리는 눈·꽃잎·낙엽. 길이는 조각마다 따로 준다. */
+  --animate-fall: fall 10s linear infinite;
+  --animate-flutter: flutter 3s ease-in-out infinite alternate;
 
-  @keyframes snow {
+  @keyframes flutter {
+    from {
+      transform: rotate(-60deg) scaleX(1);
+    }
+    to {
+      transform: rotate(120deg) scaleX(0.45);
+    }
+  }
+  @keyframes fall {
     50% {
       translate: 7px calc(2rem + env(safe-area-inset-top) / 2);
     }
@@ -79,18 +88,34 @@ body {
   }
 }
 
-/* 눈이 내리는 동안 맨 위 막대를 살짝 어둡게 해 흰 눈이 보이게 한다. 맨 위가 가장 진하고 아래로 서서히 바탕색이 된다.
-   버튼은 흐려지지 않도록 눈 레이어가 아니라 막대 배경에 칠한다. */
+/* 계절 효과가 있는 동안 맨 위 막대에 옅은 색을 깐다. 맨 위가 가장 진하고 아래로 서서히 바탕색이 된다.
+   버튼은 흐려지지 않도록 효과 레이어가 아니라 막대 배경에 칠한다.
+   --fall-clock은 상태 표시줄 자리, --fall-tint는 막대의 진하기다. */
 @media (prefers-reduced-motion: no-preference) {
-  body:has([data-snow]) [data-topbar] {
-    --snow-dark: color-mix(in srgb, #334b70 var(--snow-tint, 12%), white);
-    /* 상태 표시줄 자리는 더 진하게 해 위에서 옅어지게 한다. 그 높이가 0이면 아래 두 단계만 남는다. */
-    --snow-clock: color-mix(in srgb, #334b70 70%, white);
+  body:has([data-season="winter"]) [data-topbar] {
+    --fall-color: #334b70;
+    --fall-clock: 70%;
+    --fall-tint: 12%;
+  }
+  body:has([data-season="spring"]) [data-topbar] {
+    --fall-color: #f0719a;
+    --fall-clock: 30%;
+    --fall-tint: 12%;
+  }
+  body:has([data-season="autumn"]) [data-topbar] {
+    --fall-color: #d07a2c;
+    --fall-clock: 30%;
+    --fall-tint: 11%;
+  }
+  body:has([data-season]) [data-topbar] {
+    --fall-dark: color-mix(in srgb, var(--fall-color) var(--fall-tint), white);
+    --fall-top: color-mix(in srgb, var(--fall-color) var(--fall-clock), white);
+    /* 상태 표시줄 높이가 0이면 아래 두 단계만 남는다. */
     background: linear-gradient(
-      var(--snow-clock),
-      var(--snow-clock) calc(env(safe-area-inset-top) * 0.4),
-      var(--snow-dark) calc(env(safe-area-inset-top) * 1.4),
-      color-mix(in srgb, var(--snow-dark) 60%, var(--page))
+      var(--fall-top),
+      var(--fall-top) calc(env(safe-area-inset-top) * 0.4),
+      var(--fall-dark) calc(env(safe-area-inset-top) * 1.4),
+      color-mix(in srgb, var(--fall-dark) 60%, var(--page))
         calc(50% + env(safe-area-inset-top) * 0.7),
       var(--page)
     );

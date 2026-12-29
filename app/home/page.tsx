@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import HomeSwitch from "@/components/navBar/HomeSwitch";
 import GameCalendar from "@/components/calendar/GameCalendar";
+import { parseSeason } from "@/components/calendar/Season";
 import TeamPicker from "@/components/team/TeamPicker";
 import { getStoredResults } from "@/lib/games/results";
 import { getTodayKST } from "@/lib/utils/kstDate";
@@ -18,7 +19,12 @@ export const metadata: Metadata = {
 };
 
 // 메인 탭. 비로그인도 사용할 수 있으므로 로그인 검사를 하지 않는다.
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ season?: string }>;
+}) {
+  const previewSeason = parseSeason((await searchParams).season);
   const today = getTodayKST().toISOString().slice(0, 10);
   const session = await auth();
   const team = findTeam(
@@ -58,6 +64,7 @@ export default async function HomePage() {
               today={today}
               results={results}
               ticketGameIds={tickets.map((ticket) => ticket.gameId)}
+              previewSeason={previewSeason}
             />
           </>
         ) : (

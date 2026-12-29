@@ -6,7 +6,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { ChevronLeft, ChevronRight, Ticket } from "lucide-react";
 import TeamCharacter, { characterSrc } from "@/components/team/TeamCharacter";
-import Snow from "./Snow";
+import Season, { seasonOf, type SeasonName } from "./Season";
 import { buildMonthWeeks } from "@/lib/games/calendar";
 import {
   GAMES,
@@ -27,6 +27,7 @@ export default function GameCalendar({
   today,
   results,
   ticketGameIds,
+  previewSeason,
 }: {
   teamCode: TeamCode;
   /** KST 기준 YYYY-MM-DD. 서버에서 받아 하이드레이션 불일치를 막는다. */
@@ -34,8 +35,11 @@ export default function GameCalendar({
   /** DB에 저장해 둔 경기 결과 */
   results: StoredResult[];
   ticketGameIds: string[];
+  /** 주소의 ?season=으로 다른 계절을 미리 본다. */
+  previewSeason: SeasonName | null;
 }) {
   const mine = findTeam(teamCode)!;
+  const season = previewSeason ?? seasonOf(Number(today.slice(5, 7)));
   const start = getStartDate(teamCode, today);
   const [year, setYear] = useState(Number(start.slice(0, 4)));
   const [month, setMonth] = useState(Number(start.slice(5, 7)));
@@ -111,8 +115,7 @@ export default function GameCalendar({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* 겨울(12~2월)에만 */}
-      {[12, 1, 2].includes(Number(today.slice(5, 7))) && <Snow />}
+      {season && <Season name={season} />}
       <div className="flex items-center justify-between">
         <button
           type="button"
