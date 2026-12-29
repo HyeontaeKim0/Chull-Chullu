@@ -70,18 +70,12 @@ body {
   font-family: var(--font-sans);
 }
 
-/* 홈 화면 앱은 상태 표시줄 뒤까지 그리고, 시계 글자가 흰색이다. 그 높이만큼만 어둡게 칠한다.
-   사파리와 컴퓨터에서는 높이가 0이라 흰 막대 그대로다. */
-[data-topbar] {
-  background: linear-gradient(var(--brand) env(safe-area-inset-top), white 0);
-}
-
 /* 눈이 내리는 동안 맨 위 막대를 살짝 어둡게 해 흰 눈이 보이게 한다. 맨 위가 가장 진하고 아래로 서서히 바탕색이 된다.
    버튼은 흐려지지 않도록 눈 레이어가 아니라 막대 배경에 칠한다. */
 @media (prefers-reduced-motion: no-preference) {
   body:has([data-snow]) [data-topbar] {
     --snow-dark: color-mix(in srgb, #334b70 var(--snow-tint, 12%), white);
-    /* 시계 자리는 흰 글자가 읽히게 더 진하게. 그 높이가 0이면 아래 두 단계만 남는다. */
+    /* 상태 표시줄 자리는 더 진하게 해 위에서 옅어지게 한다. 그 높이가 0이면 아래 두 단계만 남는다. */
     --snow-clock: color-mix(in srgb, #334b70 70%, white);
     background: linear-gradient(
       var(--snow-clock),

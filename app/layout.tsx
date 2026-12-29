@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   // 아이폰 홈 화면에 추가할 때 아이콘 밑에 붙는 이름
   appleWebApp: {
     title: SERVICE_NAME,
-    // 화면을 상태 표시줄 뒤까지 넓힌다. 시계 글자가 늘 흰색이라 상단 막대 윗부분을 어둡게 칠한다(globals.css).
+    // 화면을 상태 표시줄 뒤까지 넓혀 눈이 시계 자리에서도 내리게 한다. 시계 글자색은 바탕에 맞춰 바뀌었다(실기기 확인).
     statusBarStyle: "black-translucent",
     startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
       url: `/splash/${size}`,
