@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { scrollTop } from "./scrollTop";
 
 const TABS = [
   { href: "/home", label: "캘린더" },
@@ -24,6 +27,7 @@ export default function HomeSwitch({
           <Link
             key={tab.href}
             href={tab.href}
+            onClick={scrollTop}
             role="tab"
             aria-selected={active}
             className={`flex-1 rounded-full py-1 text-center text-[13px] font-semibold transition-colors ${

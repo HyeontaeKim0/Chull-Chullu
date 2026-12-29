@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
 import { isNavActive, navItems } from "./navItems";
+import { scrollTop } from "./scrollTop";
 
 const navItemClassName =
   "group flex flex-col items-center justify-center gap-0.5 flex-1 h-full active:bg-[#f5f5f5] transition-colors";
@@ -54,7 +55,10 @@ export default function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setTapped(item.href)}
+                onClick={() => {
+                  setTapped(item.href);
+                  scrollTop();
+                }}
                 className={navItemClassName}
               >
                 <span {...tapProps(item.href)}>

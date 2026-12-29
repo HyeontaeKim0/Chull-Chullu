@@ -8,6 +8,7 @@ import MyProfile from "./component/myProfile/MyProfile";
 import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
 import HomeSwitch from "./HomeSwitch";
 import { isNavActive, navItems } from "./navItems";
+import { scrollTop } from "./scrollTop";
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -47,7 +48,12 @@ export default function NavBar() {
                     {item.label}
                   </button>
                 ) : (
-                  <Link key={item.href} href={item.href} className={className}>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={scrollTop}
+                    className={className}
+                  >
                     {item.label}
                   </Link>
                 );
