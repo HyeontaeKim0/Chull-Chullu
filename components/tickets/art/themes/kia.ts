@@ -1,3 +1,4 @@
+import { Graduate } from "next/font/google";
 import {
   EXTRA,
   TICKET_H,
@@ -6,6 +7,14 @@ import {
   PHOTO_LIFT,
   type Theme,
 } from "./shared";
+
+// 큰 영문 글자에 쓰는 유니폼풍 각진 글꼴. 한글은 제목 글꼴로 나온다.
+const jerseyFont = Graduate({
+  weight: "400",
+  preload: false,
+  adjustFontFallback: false,
+});
+const jersey = (title: string) => `${jerseyFont.style.fontFamily}, ${title}`;
 
 /** 왼쪽 아래에서 오른쪽 위로 올라가는 평행 띠. y는 왼쪽 끝 기준 높이 */
 function band(
@@ -82,12 +91,12 @@ export const kia: Theme = {
   nickname: "타이거즈",
   headline: "GWANGJU",
   ink: "#14090b",
-  paper: "rgba(255,255,255,0.68)",
+  paper: "rgba(255,255,255,0.92)",
   accent: "#ea0029",
   line: "rgba(255,255,255,0.8)",
   dots: "rgba(255,255,255,0.6)",
   pale: false,
-  headlineFont: (title) => `72px ${title}`,
+  headlineFont: (title) => `72px ${jersey(title)}`,
   draw(ctx, { ticket, picture, headline, title }) {
     const base = ctx.createLinearGradient(0, 0, 0, TICKET_H);
     base.addColorStop(0, "#c40022");
@@ -96,7 +105,6 @@ export const kia: Theme = {
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, TICKET_W, TICKET_H);
 
-    // 사진은 이 뒤에 그려서 무늬에 덮이지 않는다.
     band(ctx, 300, 74, "#14090b");
     band(ctx, 386, 5, "#fff");
     band(ctx, 402, 20, "#14090b");
@@ -109,6 +117,6 @@ export const kia: Theme = {
       ctx.drawImage(picture, 8, 66 + EXTRA / 2, 284, (284 * 245) / 406);
     }
 
-    roar(ctx, headline, title);
+    roar(ctx, headline, jersey(title));
   },
 };

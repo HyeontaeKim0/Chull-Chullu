@@ -258,8 +258,8 @@ function dashLetters(
   ctx.restore();
 }
 
-/** 사진: 위쪽을 꽉 채우고 아래 끝만 바탕에 스며들게 한다. */
-function fadedLayer(photo: HTMLImageElement) {
+/** 사진: 위로 올려 채운다. 아래 끝은 그릴 때 물결 모양으로 자른다. */
+function photoLayer(photo: HTMLImageElement) {
   const height = 372 + EXTRA;
   const layer = document.createElement("canvas");
   layer.width = TICKET_W * TICKET_SCALE;
@@ -280,13 +280,17 @@ function fadedLayer(photo: HTMLImageElement) {
     TICKET_W,
     height,
   );
-  ctx.globalCompositeOperation = "destination-in";
-  const fade = ctx.createLinearGradient(0, 0, 0, height);
-  fade.addColorStop(0.68, "#000");
-  fade.addColorStop((height - PHOTO_LIFT) / height, "rgba(0,0,0,0)");
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, TICKET_W, height);
   return layer;
+}
+
+/** 지층처럼 물결치는 사진 끝. down만큼 내려 그린다. */
+function wave(ctx: CanvasRenderingContext2D, down: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(TICKET_W, 0);
+  for (let x = TICKET_W; x >= 0; x -= 4)
+    ctx.lineTo(x, 320 - (x - 150) * 0.09 + Math.sin(x / 44) * 7 + down);
+  ctx.closePath();
 }
 
 /** 창원(NC): 남색 지층에 새긴 화석 */
@@ -294,7 +298,7 @@ export const nc: Theme = {
   nickname: "다이노스",
   headline: "CHANGWON",
   ink: "#0a1c40",
-  paper: "rgba(255,255,255,0.68)",
+  paper: "rgba(255,255,255,0.92)",
   accent: "#315288",
   line: "rgba(232,204,156,0.85)",
   dots: "rgba(232,204,156,0.65)",
@@ -326,9 +330,33 @@ export const nc: Theme = {
         9,
       ),
     );
+    // 상자 둘레에서 지층이 보이도록 아래만 한 번 더 진하게 긋는다.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 388, TICKET_W, TICKET_H);
+    ctx.clip();
+    strata(ctx, at("strata"));
+    strata(ctx, at("strata"));
+    ctx.restore();
+
     if (ticket.image) {
+      // 모래빛 지층 두 겹을 깔고 그 위에 사진을 물결 모양으로 올린다.
+      for (const [down, color] of [
+        [20, "rgba(201,165,124,0.45)"],
+        [15, "#14294f"],
+        [11, "#c9a57c"],
+        [4, "#fff"],
+      ] as const) {
+        ctx.fillStyle = color;
+        wave(ctx, down);
+        ctx.fill();
+      }
       // 사진 위에는 화석을 올리지 않는다.
-      ctx.drawImage(fadedLayer(picture), 0, 0, TICKET_W, 372 + EXTRA);
+      ctx.save();
+      wave(ctx, 0);
+      ctx.clip();
+      ctx.drawImage(photoLayer(picture), 0, 0, TICKET_W, 372 + EXTRA);
+      ctx.restore();
     } else {
       carve(ctx, (c) =>
         spine(
