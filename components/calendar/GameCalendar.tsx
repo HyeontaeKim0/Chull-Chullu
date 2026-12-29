@@ -59,12 +59,6 @@ export default function GameCalendar({
     if (result) record[result]++;
   }
   const hasResults = record.승 + record.무 + record.패 > 0;
-  const homeCount = games.filter((game) => game.home === teamCode).length;
-  const summary = [
-    { label: "경기", count: games.length },
-    { label: "홈", count: homeCount },
-    { label: "원정", count: games.length - homeCount },
-  ];
 
   const weeks = buildMonthWeeks(year, month, games, teamCode);
 
@@ -115,7 +109,7 @@ export default function GameCalendar({
   }
 
   return (
-    <div className="flex flex-col gap-4 mt-5">
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -146,20 +140,161 @@ export default function GameCalendar({
         </button>
       </div>
 
-      {games.length > 0 && (
-        <dl className="grid grid-cols-3 divide-x divide-[#f2f4f6] rounded-xl bg-white py-3 text-center">
-          {summary.map(({ label, count }) => (
-            <div key={label} className="flex flex-col items-center gap-1">
-              <dt className="text-xs text-[#8b95a1]">{label}</dt>
-              <dd className="font-title text-xl leading-none">{count}</dd>
+      {/* 고른 날의 경기 카드는 달력 위에 둔다. 첫 화면에 캐릭터가 보이고, 날짜를 누르면 바로 바뀐다.
+          날짜마다 높이가 달라지면 누르던 달력이 움직이므로 최소 높이를 맞춘다. */}
+      <div className="flex min-h-36 flex-col gap-3">
+        {rest ? (
+          <div className="flex flex-1 items-center justify-center gap-5 rounded-2xl bg-white px-4 py-3">
+            <Image
+              src={restImage}
+              alt=""
+              width={300}
+              height={340}
+              unoptimized
+              loading="eager"
+              className="h-24 w-24 object-contain object-bottom"
+            />
+            <div className="min-w-0">
+              {rest.date && (
+                <p className="text-xs text-[#8b95a1]">{rest.date}</p>
+              )}
+              <p className="mt-1 text-base font-bold break-keep">
+                {rest.message}
+              </p>
             </div>
-          ))}
-        </dl>
-      )}
+          </div>
+        ) : (
+          selectedGames.map((game) => {
+            const home = findTeam(game.home)!;
+            const rival = findTeam(
+              game.home === teamCode ? game.away : game.home,
+            )!;
+            const day = new Date(`${game.date}T00:00:00Z`).getUTCDay();
+            const played = game.homeScore !== null;
+            const daysLeft = Math.round(
+              (Date.parse(game.date) - Date.parse(today)) / 86_400_000,
+            );
+            // 지난 경기(또는 오늘)는 직관 티켓으로 남길 수 있다.
+            const canTicket =
+              ticketed.has(game.id) || (!game.canceled && game.date <= today);
+            const ticketUrl =
+              !played && !game.canceled ? home.ticketUrl : undefined;
+            // 버튼이 둘이면(경기 당일) 가운데 자리가 모자라 VS를 뺀다.
+            const showVs = !(canTicket && ticketUrl);
+            // 왼쪽은 응원팀, 오른쪽은 상대팀. 점수도 같은 순서다.
+            const sides = [mine, rival].map((team) => ({
+              team,
+              isHome: team.code === game.home,
+              score:
+                team.code === game.home ? game.homeScore : game.awayScore,
+              result: getResult(game, team.code),
+            }));
+            const [left, right] = sides.map((side) => (
+              <div
+                key={side.team.code}
+                className="flex min-w-0 flex-col items-center gap-1"
+              >
+                <TeamCharacter
+                  team={side.team.code}
+                  result={side.result ?? "예정"}
+                />
+                <p className="flex items-baseline gap-1">
+                  <span className="text-sm font-bold">{side.team.short}</span>
+                  <span className="text-xs text-[#8b95a1]">
+                    {side.isHome ? "홈" : "원정"}
+                  </span>
+                </p>
+              </div>
+            ));
+
+            return (
+              <div key={game.id} className="rounded-2xl bg-white px-3 py-3">
+                <p className="text-center text-xs text-[#8b95a1]">
+                  {game.series && `${game.series} · `}
+                  {month}월 {Number(game.date.slice(8))}일(
+                  {WEEKDAYS[(day + 6) % 7]}){game.time && ` ${game.time}`} ·{" "}
+                  {getStadiumLabel(game.home, game.date)}
+                </p>
+
+                <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+                  {left}
+                  <div className="flex min-w-24 flex-col items-center gap-1.5">
+                    {game.canceled ? (
+                      <p className="font-title text-xl leading-none text-[#b0b8c1]">
+                        취소
+                      </p>
+                    ) : played ? (
+                      <p className="flex items-center gap-2 font-title text-3xl leading-none">
+                        <span
+                          className={
+                            sides[0].result === "패" ? "text-[#b0b8c1]" : ""
+                          }
+                        >
+                          {sides[0].score}
+                        </span>
+                        <span className="text-xl text-[#b0b8c1]">:</span>
+                        <span
+                          className={
+                            sides[1].result === "패" ? "text-[#b0b8c1]" : ""
+                          }
+                        >
+                          {sides[1].score}
+                        </span>
+                      </p>
+                    ) : (
+                      // VS 위에 작게 D-day를 얹는다.
+                      <>
+                        {daysLeft >= 0 && (
+                          <span
+                            style={{ color: mine.color }}
+                            className="font-title text-sm leading-none"
+                          >
+                            {daysLeft === 0 ? "D-DAY" : `D-${daysLeft}`}
+                          </span>
+                        )}
+                        {showVs && (
+                          <span className="font-title text-2xl leading-none text-[#b0b8c1]">
+                            VS
+                          </span>
+                        )}
+                      </>
+                    )}
+
+                    {canTicket && (
+                      <Link
+                        href={`/tickets?game=${encodeURIComponent(game.id)}`}
+                        className="flex h-8 w-full items-center justify-center rounded-lg border border-[#e1e4e9] px-2 text-xs font-bold whitespace-nowrap"
+                      >
+                        {ticketed.has(game.id)
+                          ? "티켓 보기"
+                          : "직관 티켓 만들기"}
+                      </Link>
+                    )}
+                    {ticketUrl && (
+                      <a
+                        href={ticketUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${mine.color} 12%, white)`,
+                        }}
+                        className="flex h-8 w-full items-center justify-center rounded-lg px-2 text-xs font-bold"
+                      >
+                        예매하기
+                      </a>
+                    )}
+                  </div>
+                  {right}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
 
       {/* 선 없는 월 달력. 한 시리즈는 띠 하나로 이어 그린다(홈: 흰 바탕에 테두리, 원정: 팀 색 채움 — 흰 유니폼이 홈). */}
       <div className="rounded-xl bg-white px-1 py-2">
-        <div className="flex items-center justify-end px-4 gap-2 mt-2">
+        <div className="flex items-center justify-end px-4 gap-2 mt-1">
           <div className="flex items-center gap-2">
             <div
               className="w-2 h-2 rounded-full"
@@ -176,7 +311,7 @@ export default function GameCalendar({
             <span className="text-xs text-[#8b95a1]">홈 경기</span>
           </div>
         </div>
-        <div className="grid grid-cols-7 pb-1 mt-5 text-center text-xs text-[#737373]">
+        <div className="grid grid-cols-7 pb-1 mt-2 text-center text-xs text-[#737373]">
           {WEEKDAYS.map((weekday) => (
             <span key={weekday}>{weekday}</span>
           ))}
@@ -278,138 +413,6 @@ export default function GameCalendar({
         ))}
       </div>
 
-      {rest ? (
-        <div className="rounded-2xl bg-white px-4 py-4 text-center">
-          {rest.date && <p className="text-xs text-[#8b95a1]">{rest.date}</p>}
-          <Image
-            src={restImage}
-            alt=""
-            width={300}
-            height={340}
-            unoptimized
-            loading="eager"
-            className="mt-4 h-28 w-full object-contain object-bottom"
-          />
-          <p className="mt-3 text-base font-bold">{rest.message}</p>
-        </div>
-      ) : (
-        selectedGames.map((game) => {
-          const home = findTeam(game.home)!;
-          const rival = findTeam(
-            game.home === teamCode ? game.away : game.home,
-          )!;
-          const day = new Date(`${game.date}T00:00:00Z`).getUTCDay();
-          const played = game.homeScore !== null;
-          const daysLeft = Math.round(
-            (Date.parse(game.date) - Date.parse(today)) / 86_400_000,
-          );
-          // 왼쪽은 응원팀, 오른쪽은 상대팀. 점수도 같은 순서다.
-          const sides = [mine, rival].map((team) => ({
-            team,
-            isHome: team.code === game.home,
-            score: team.code === game.home ? game.homeScore : game.awayScore,
-            result: getResult(game, team.code),
-          }));
-          const [left, right] = sides.map((side) => (
-            <div
-              key={side.team.code}
-              className="flex min-w-0 flex-col items-center gap-2"
-            >
-              <TeamCharacter
-                team={side.team.code}
-                result={side.result ?? "예정"}
-              />
-              <div className="flex flex-col items-center">
-                <span className="text-base font-bold leading-6">
-                  {side.team.short}
-                </span>
-                <span className="text-xs text-[#8b95a1]">
-                  {side.isHome ? "홈" : "원정"}
-                </span>
-              </div>
-            </div>
-          ));
-
-          return (
-            <div key={game.id} className="rounded-2xl bg-white px-4 py-4">
-              <p className="text-center text-xs text-[#8b95a1]">
-                {game.series && `${game.series} · `}
-                {month}월 {Number(game.date.slice(8))}일(
-                {WEEKDAYS[(day + 6) % 7]}){game.time && ` ${game.time}`} ·{" "}
-                {getStadiumLabel(game.home, game.date)}
-              </p>
-
-              <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                {left}
-                {game.canceled ? (
-                  <p className="font-title text-2xl leading-none text-[#b0b8c1]">
-                    취소
-                  </p>
-                ) : played ? (
-                  <p className="flex items-center gap-2 font-title text-3xl leading-none">
-                    <span
-                      className={
-                        sides[0].result === "패" ? "text-[#b0b8c1]" : ""
-                      }
-                    >
-                      {sides[0].score}
-                    </span>
-                    <span className="text-xl text-[#b0b8c1]">:</span>
-                    <span
-                      className={
-                        sides[1].result === "패" ? "text-[#b0b8c1]" : ""
-                      }
-                    >
-                      {sides[1].score}
-                    </span>
-                  </p>
-                ) : (
-                  // VS 위에 작게 D-day를 얹는다.
-                  <div className="flex flex-col items-center gap-1.5">
-                    {daysLeft >= 0 && (
-                      <span
-                        style={{ color: mine.color }}
-                        className="font-title text-sm leading-none"
-                      >
-                        {daysLeft === 0 ? "D-DAY" : `D-${daysLeft}`}
-                      </span>
-                    )}
-                    <span className="font-title text-3xl leading-none text-[#b0b8c1]">
-                      VS
-                    </span>
-                  </div>
-                )}
-                {right}
-              </div>
-
-              {/* 지난 경기(또는 오늘)는 직관 티켓으로 남길 수 있다. */}
-              {(ticketed.has(game.id) ||
-                (!game.canceled && game.date <= today)) && (
-                <Link
-                  href={`/tickets?game=${encodeURIComponent(game.id)}`}
-                  className="mt-4 flex h-11 items-center justify-center rounded-xl border border-[#e1e4e9] text-sm font-bold"
-                >
-                  {ticketed.has(game.id) ? "티켓 보기" : "직관 티켓 만들기"}
-                </Link>
-              )}
-
-              {!played && !game.canceled && home.ticketUrl && (
-                <a
-                  href={home.ticketUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    backgroundColor: `color-mix(in srgb, ${mine.color} 12%, white)`,
-                  }}
-                  className="mt-4 flex h-11 items-center justify-center rounded-xl text-sm font-bold"
-                >
-                  예매하기
-                </a>
-              )}
-            </div>
-          );
-        })
-      )}
     </div>
   );
 }
