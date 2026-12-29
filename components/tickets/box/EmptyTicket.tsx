@@ -113,11 +113,11 @@ export default function EmptyTicket({
       </div>
       <div className="flex flex-col gap-1">
         <p className="font-title text-lg text-text-signature">
-          구장마다 티켓이 달라요
+          내 직관 사진으로 만드는 티켓
         </p>
         <p className="text-sm break-keep text-[#6b7684]">
           {ready
-            ? "다녀온 경기를 고르면 그 구장의 티켓이 만들어져요."
+            ? "다녀온 경기를 고르면 구장마다 다른 디자인이 나와요"
             : "경기를 다녀온 뒤 만들 수 있어요."}
         </p>
       </div>

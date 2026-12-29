@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Game } from "@/lib/games/games";
-import { buildTicket, ticketResult } from "@/lib/tickets/ticket";
+import {
+  buildTicket,
+  ticketResult,
+  parseTicketEdit,
+} from "@/lib/tickets/ticket";
 
 const game: Game = {
   id: "g1",
@@ -45,6 +49,31 @@ describe("buildTicket", () => {
 describe("ticketResult", () => {
   it("응원팀 기준으로 승패를 낸다", () => {
     const ticket = build({ ...input }, {}, "hanwha");
-    expect(ticket.ok && ticketResult({ id: "1", image: "", ...ticket.value })).toBe("패");
+    expect(
+      ticket.ok && ticketResult({ id: "1", image: "", ...ticket.value }),
+    ).toBe("패");
+  });
+});
+
+describe("티켓 수정 요청", () => {
+  it("좌석·선발·메모는 앞뒤 공백을 지워 받는다", () => {
+    expect(
+      parseTicketEdit({ seat: " 1루 3열 ", pitcher: "", memo: "좋았다" }),
+    ).toEqual({
+      ok: true,
+      value: { seat: "1루 3열", pitcher: "", memo: "좋았다" },
+    });
+  });
+
+  it("경기에서 정해지는 값은 무시한다", () => {
+    expect(
+      parseTicketEdit({ date: "2027-01-01", homeScore: 9, memo: "a" }),
+    ).toEqual({ ok: true, value: { memo: "a" } });
+    expect(parseTicketEdit({ home: "kt" }).ok).toBe(false);
+  });
+
+  it("너무 긴 글은 거절한다", () => {
+    expect(parseTicketEdit({ seat: "가".repeat(31) }).ok).toBe(false);
+    expect(parseTicketEdit(null).ok).toBe(false);
   });
 });

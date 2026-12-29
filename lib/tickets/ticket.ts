@@ -48,6 +48,33 @@ export function ticketResult(t: TicketData): "승" | "무" | "패" {
   return getResult(t as unknown as Game, t.team as TeamCode)!;
 }
 
+/** 만든 뒤에 고칠 수 있는 글. 경기에서 정해지는 값(구장, 날짜, 점수)은 고치지 않는다. */
+export const EDITABLE_TEXT = ["seat", "pitcher", "memo", "headline"] as const;
+export type TicketEdit = Partial<
+  Pick<TicketData, (typeof EDITABLE_TEXT)[number] | "weather">
+>;
+
+/** 수정 요청에서 고칠 수 있는 값만 골라 검사한다. */
+export function parseTicketEdit(
+  body: unknown,
+): { ok: true; value: TicketEdit } | { ok: false; error: string } {
+  const input = (body ?? {}) as Record<string, unknown>;
+  const value: TicketEdit = {};
+  if (isWeather(input.weather)) value.weather = input.weather;
+  for (const key of EDITABLE_TEXT) {
+    const text = input[key];
+    if (typeof text !== "string") continue;
+    if (text.trim().length > LIMITS[key]) {
+      return { ok: false, error: "글자 수가 너무 많아요." };
+    }
+    value[key] = text.trim();
+  }
+  if (Object.keys(value).length === 0) {
+    return { ok: false, error: "바꿀 내용이 없어요." };
+  }
+  return { ok: true, value };
+}
+
 /**
  * 요청을 검사해 저장할 값을 만든다. 날짜와 팀은 일정에서 가져오고,
  * 점수는 일정에 있으면 그것을, 없을 때만 사용자가 넣은 값을 쓴다.

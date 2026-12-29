@@ -16,11 +16,13 @@ import type { Game } from "@/lib/games/games";
 import {
   ticketResult,
   type TicketData,
+  type TicketEdit,
   type Weather,
 } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./shared/format";
+import PhotoFramer from "./shared/PhotoFramer";
 import { resizePhoto } from "./shared/resizePhoto";
 import StadiumArt, { stadiumArt, ticketPhoto } from "./shared/StadiumArt";
 import EmptyTicket from "./box/EmptyTicket";
@@ -69,6 +71,10 @@ export default function TicketBox({
   const [error, setError] = useState("");
   // 펼친 티켓에서 하고 있는 일. 비어 있으면 아무것도 안 하는 중이다.
   const [busyPhoto, setBusyPhoto] = useState("");
+  // 펼친 티켓에 넣으려고 골라서 자리를 맞추는 중인 사진
+  const [framing, setFraming] = useState<{ id: string; file: File } | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState(""); // 방금 저장을 마친 티켓
 
@@ -242,15 +248,23 @@ export default function TicketBox({
     }
   };
 
-  const changeHeadline = async (id: string, headline: string) => {
-    const before = tickets;
-    setTickets((list) =>
-      list.map((t) => (t.id === id ? { ...t, headline } : t)),
-    );
-    const { ok } = await request(`/api/tickets/${id}`, "PATCH", { headline });
+  /** 뒷면에서 고친 좌석·선발·메모·큰 글자를 저장한다. */
+  const editTicket = async (id: string, edit: TicketEdit) => {
+    const before = tickets.find((t) => t.id === id)!;
+    const apply = (values: TicketEdit) =>
+      setTickets((list) =>
+        list.map((t) => (t.id === id ? { ...t, ...values } : t)),
+      );
+    apply(edit);
+    const { ok } = await request(`/api/tickets/${id}`, "PATCH", edit);
     if (!ok) {
-      setTickets(before);
-      alert("글자를 바꾸지 못했어요.");
+      // 다른 칸의 수정은 두고, 실패한 값만 되돌린다.
+      apply(
+        Object.fromEntries(
+          Object.keys(edit).map((k) => [k, before[k as keyof TicketEdit]]),
+        ),
+      );
+      alert("저장하지 못했어요.");
     }
   };
 
@@ -366,7 +380,7 @@ export default function TicketBox({
             ticket={current}
             record={recordText(tickets.filter((t) => t.team === current.team))}
             onWeather={(weather) => changeWeather(current.id, weather)}
-            onHeadline={(headline) => changeHeadline(current.id, headline)}
+            onEdit={(edit) => editTicket(current.id, edit)}
             busy={busyPhoto}
           />
           <p className="mt-2 text-xs text-white/55">
@@ -424,7 +438,7 @@ export default function TicketBox({
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
-                  if (file) changePhoto(current.id, file);
+                  if (file) setFraming({ id: current.id, file });
                 }}
               />
             </label>
@@ -449,6 +463,17 @@ export default function TicketBox({
             </button>
           </div>
         </div>
+      )}
+
+      {framing && (
+        <PhotoFramer
+          file={framing.file}
+          onCancel={() => setFraming(null)}
+          onDone={(file) => {
+            setFraming(null);
+            changePhoto(framing.id, file);
+          }}
+        />
       )}
     </>
   );

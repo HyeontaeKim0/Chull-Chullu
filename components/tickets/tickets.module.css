@@ -51,7 +51,8 @@
   -webkit-touch-callout: none;
 }
 /* 아이폰은 선택을 막으면 입력칸에 글자를 못 넣는다. */
-.overlay input {
+.overlay input,
+.overlay textarea {
   -webkit-user-select: text;
   user-select: text;
 }

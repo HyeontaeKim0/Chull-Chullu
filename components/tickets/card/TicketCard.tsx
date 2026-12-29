@@ -7,6 +7,7 @@ import {
   ticketResult,
   WEATHERS,
   type TicketData,
+  type TicketEdit,
   type Weather,
 } from "@/lib/tickets/ticket";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
@@ -43,6 +44,56 @@ function Sky({ weather }: { weather: string }) {
   ));
 }
 
+const fieldClassName =
+  "w-full rounded-lg border border-[#e1e4e9] px-2.5 py-1 text-base";
+
+/** 뒷면에서 바로 고치는 칸. 다 적고 나가거나 Enter를 누르면 저장한다. */
+function Field({
+  value,
+  label,
+  maxLength,
+  placeholder,
+  rows,
+  onSave,
+}: {
+  value: string;
+  label: string;
+  maxLength: number;
+  placeholder: string;
+  /** 있으면 여러 줄 입력칸 */
+  rows?: number;
+  onSave: (next: string) => void;
+}) {
+  const props = {
+    // 저장에 실패해 값이 되돌아오면 입력칸도 다시 그린다.
+    key: value,
+    defaultValue: value,
+    maxLength,
+    placeholder,
+    "aria-label": label,
+    onBlur: (e: { target: { value: string } }) => {
+      const next = e.target.value.trim();
+      if (next !== value) onSave(next);
+    },
+  };
+
+  return rows ? (
+    <textarea
+      {...props}
+      rows={rows}
+      className={`${fieldClassName} resize-none leading-6`}
+    />
+  ) : (
+    <input
+      {...props}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+      className={fieldClassName}
+    />
+  );
+}
+
 /** 승·패는 팀 캐릭터 그림 도장. 무승부는 그림이 없어 글자 도장을 쓴다. */
 const STAMP_FILE = { 승: "win", 패: "lose" } as const;
 
@@ -51,13 +102,13 @@ export default function TicketCard({
   ticket,
   record,
   onWeather,
-  onHeadline,
+  onEdit,
   busy,
 }: {
   ticket: TicketData;
   record: string;
   onWeather: (weather: Weather) => void;
-  onHeadline: (headline: string) => void;
+  onEdit: (edit: TicketEdit) => void;
   /** 사진을 올리거나 바꾸는 동안의 안내 문구 */
   busy: string;
 }) {
@@ -131,7 +182,8 @@ export default function TicketCard({
           className={`${styles.card} ${flipped ? styles.flipped : ""}`}
           onPointerDown={(e) => {
             // 뒷면의 버튼과 입력칸을 누를 때는 카드가 포인터를 가져가지 않는다.
-            if ((e.target as HTMLElement).closest("button, input")) return;
+            if ((e.target as HTMLElement).closest("button, input, textarea"))
+              return;
             start.current = [e.clientX, e.clientY];
             moved.current = false;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -164,15 +216,33 @@ export default function TicketCard({
           <div className={`${styles.face} ${styles.back}`} inert={!flipped}>
             <div className={`${styles.body} px-6 py-7`}>
               <h2 className="font-title text-xl text-(--c)">그날의 기록</h2>
-              <dl className="mt-5 grid grid-cols-[64px_1fr] gap-y-4 text-sm">
+              <dl className="mt-5 grid grid-cols-[64px_1fr] items-center gap-y-3 text-sm">
                 <dt className="text-[#8b95a1]">경기</dt>
                 <dd>
                   {shortName(ticket.home)} vs {shortName(ticket.away)}
                 </dd>
                 <dt className="text-[#8b95a1]">구장</dt>
                 <dd>{stadium}</dd>
+                <dt className="text-[#8b95a1]">좌석</dt>
+                <dd>
+                  <Field
+                    label="좌석"
+                    value={ticket.seat}
+                    maxLength={LIMITS.seat}
+                    placeholder="좌석"
+                    onSave={(seat) => onEdit({ seat })}
+                  />
+                </dd>
                 <dt className="text-[#8b95a1]">선발</dt>
-                <dd>{ticket.pitcher || "-"}</dd>
+                <dd>
+                  <Field
+                    label="선발투수"
+                    value={ticket.pitcher}
+                    maxLength={LIMITS.pitcher}
+                    placeholder="선발투수"
+                    onSave={(pitcher) => onEdit({ pitcher })}
+                  />
+                </dd>
                 <dt className="text-[#8b95a1]">날씨</dt>
                 <dd className="flex gap-1.5">
                   {(Object.keys(WEATHERS) as Weather[]).map((key) => (
@@ -195,28 +265,27 @@ export default function TicketCard({
                   <>
                     <dt className="text-[#8b95a1]">큰 글자</dt>
                     <dd>
-                      <input
-                        defaultValue={ticket.headline}
+                      <Field
+                        label="티켓에 크게 넣을 글자"
+                        value={ticket.headline}
                         maxLength={LIMITS.headline}
                         placeholder={theme.headline}
-                        aria-label="티켓에 크게 넣을 글자"
-                        // 다 적고 나가거나 Enter를 누르면 저장한다.
-                        onBlur={(e) => {
-                          const next = e.target.value.trim();
-                          if (next !== ticket.headline) onHeadline(next);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") e.currentTarget.blur();
-                        }}
-                        className="w-full rounded-lg border border-[#e1e4e9] px-2.5 py-1 text-base"
+                        onSave={(headline) => onEdit({ headline })}
                       />
                     </dd>
                   </>
                 )}
               </dl>
-              <p className="mt-5 max-h-24 overflow-hidden whitespace-pre-wrap break-words border-t border-[#eceef1] pt-4 text-sm leading-6">
-                {ticket.memo}
-              </p>
+              <div className="mt-4 border-t border-[#eceef1] pt-4">
+                <Field
+                  label="메모"
+                  value={ticket.memo}
+                  maxLength={LIMITS.memo}
+                  placeholder="그날의 기억"
+                  rows={4}
+                  onSave={(memo) => onEdit({ memo })}
+                />
+              </div>
             </div>
             <div className={styles.stub}>
               <div>
