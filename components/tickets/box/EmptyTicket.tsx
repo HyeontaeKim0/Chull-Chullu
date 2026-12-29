@@ -30,9 +30,12 @@ export default function EmptyTicket({
   /** 티켓으로 만들 수 있는 경기가 있는지 */
   ready: boolean;
 }) {
-  const order = [...TEAMS].sort(
-    (a, b) => Number(b.code === team) - Number(a.code === team),
+  // 순서를 섞지 않고 돌려서 응원팀을 앞에 둔다. 옆 티켓의 사진이 겹치지 않는다.
+  const mine = Math.max(
+    TEAMS.findIndex((t) => t.code === team),
+    0,
   );
+  const order = [...TEAMS.slice(mine), ...TEAMS.slice(0, mine)];
   const track = useRef<HTMLDivElement>(null);
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [active, setActive] = useState<number>(COUNT);
@@ -110,11 +113,11 @@ export default function EmptyTicket({
       </div>
       <div className="flex flex-col gap-1">
         <p className="font-title text-lg text-text-signature">
-          아직 모은 티켓이 없어요
+          구장마다 티켓이 달라요
         </p>
         <p className="text-sm break-keep text-[#6b7684]">
           {ready
-            ? "직관 사진을 넣어 나만의 티켓을 만들어 보세요."
+            ? "다녀온 경기를 고르면 그 구장의 티켓이 만들어져요."
             : "경기를 다녀온 뒤 만들 수 있어요."}
         </p>
       </div>

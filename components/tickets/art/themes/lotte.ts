@@ -94,7 +94,7 @@ function bridge(ctx: CanvasRenderingContext2D, rand: () => number) {
   ctx.restore();
 }
 
-/** 사진: 위쪽을 꽉 채우고 아래는 밤하늘에 스며들게 한다. */
+/** 사진: 위쪽을 꽉 채우고 아래는 밤바다에 스며들게 한다. */
 function fadedLayer(photo: HTMLImageElement) {
   const height = 372 + EXTRA;
   const layer = document.createElement("canvas");
@@ -117,20 +117,9 @@ function fadedLayer(photo: HTMLImageElement) {
     height,
   );
 
-  // 가운데(인물)는 그대로 두고 둘레만 남색으로 곱해 밤처럼 어둡게 한다.
-  ctx.globalCompositeOperation = "multiply";
-  const night = ctx.createRadialGradient(150, 190, 70, 150, 190, 250);
-  night.addColorStop(0, "#ffffff");
-  night.addColorStop(0.45, "#8c9ad0");
-  night.addColorStop(1, "#0b1740");
-  ctx.fillStyle = night;
-  ctx.fillRect(0, 0, TICKET_W, height);
-
-  // 위는 하늘에 살짝, 아래는 다리 뒤로 완전히 스며든다.
+  // 사진 색은 그대로 두고 아래만 다리 뒤로 스며든다.
   ctx.globalCompositeOperation = "destination-in";
   const fade = ctx.createLinearGradient(0, 0, 0, height);
-  fade.addColorStop(0, "rgba(0,0,0,0.35)");
-  fade.addColorStop(0.2, "#000");
   fade.addColorStop(0.62, "#000");
   fade.addColorStop(0.86, "rgba(0,0,0,0)");
   ctx.fillStyle = fade;

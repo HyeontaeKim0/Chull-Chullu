@@ -1,5 +1,6 @@
 // 빈 티켓 화면에 돌려 보여 주는 팀별 견본 티켓(public/ticket-samples)을 다시 만든다.
-// 티켓 테마를 고친 뒤 실행한다. 사진 없이 구장 그림으로 그리며, 로컬 DB에 임시 계정을 만들고 지운다.
+// 티켓 테마를 고친 뒤 실행한다. 직관 사진 자리에는 public/ticket-samples/photo-1~3.jpg(AI로 만든 견본 사진)를 번갈아 넣으며,
+// 로컬 DB에 임시 계정을 만들고 지운다.
 //   npx next build && npx next start -p 3100   (다른 터미널)
 //   node --env-file=.env scripts/ticket-samples.mjs
 import { spawn } from "node:child_process";
@@ -85,14 +86,16 @@ try {
   await send("Network.setCookie", { name: COOKIE, value: token, url: BASE });
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 1000, deviceScaleFactor: 2, mobile: true });
 
-  for (const team of TEAMS) {
+  // 옆에 놓이는 티켓끼리(처음과 끝 포함) 같은 사진이 오지 않는 순서
+  const PHOTOS = [1, 2, 3, 1, 2, 3, 1, 2, 3, 2];
+  for (const [i, team] of TEAMS.entries()) {
     await prisma.ticket.deleteMany({ where: { userId: ID } });
     await prisma.user.update({ where: { id: ID }, data: { team } });
     await prisma.ticket.create({
       data: {
         userId: ID, gameId: "sample", team, date: "2027-03-20", time: "14:00",
         home: team, away: team === "lg" ? "doosan" : "lg",
-        homeScore: 5, awayScore: 3, weather: "sun", seat: "1루 응원석 3열 12번",
+        homeScore: 5, awayScore: 3, weather: "sun", seat: "1루 응원석 3열 12번", image: `/ticket-samples/photo-${PHOTOS[i]}.jpg`,
       },
     });
     await send("Page.navigate", { url: `${BASE}/tickets` });

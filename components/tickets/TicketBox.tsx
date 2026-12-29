@@ -348,7 +348,7 @@ export default function TicketBox({
           }}
           className="h-13 cursor-pointer rounded-2xl bg-signature font-title text-base text-white transition-transform active:scale-95"
         >
-          새 티켓 발권하기
+          {tickets.length > 0 ? "새 티켓 발권하기" : "다녀온 경기 고르기"}
         </button>
       )}
 
