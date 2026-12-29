@@ -122,11 +122,12 @@ export default function Season({ name }: { name: SeasonName }) {
           const { size, shape } = piece(name, i);
           // 꽃잎과 낙엽은 눈보다 천천히 내린다.
           const seconds = (name === "winter" ? 4 : 6) + ((i * 5) % 5);
-          const delay = `-${(scatter(i, 2) * seconds).toFixed(1)}s`;
+          // 화면이 뜬 뒤 위에서부터 하나둘 내려오도록 출발을 늦춘다.
+          const delay = `${(scatter(i, 2) * seconds).toFixed(1)}s`;
           return (
             <i
               key={i}
-              className={`absolute -top-3 animate-fall ${
+              className={`absolute -top-5 animate-fall ${
                 name === "winter"
                   ? "drop-shadow-[0_0_2px_rgb(40_60_95/0.45)]"
                   : ""
@@ -137,7 +138,6 @@ export default function Season({ name }: { name: SeasonName }) {
                 width: size,
                 height: size,
                 animationDuration: `${seconds}s`,
-                // 처음부터 화면에 흩어져 있도록 앞당겨 시작한다.
                 animationDelay: delay,
               }}
             >

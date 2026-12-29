@@ -51,10 +51,10 @@
   }
   @keyframes fall {
     50% {
-      translate: 7px calc(2rem + env(safe-area-inset-top) / 2);
+      translate: 7px calc(2.25rem + env(safe-area-inset-top) / 2);
     }
     100% {
-      translate: -3px calc(4.25rem + env(safe-area-inset-top));
+      translate: -3px calc(4.75rem + env(safe-area-inset-top));
     }
   }
 
