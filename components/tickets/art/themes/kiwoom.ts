@@ -11,6 +11,10 @@ import {
 // 큰 글자에만 쓰는 굵은 제목 글꼴. 한글 조각은 쓰는 글자만 그때 받는다.
 const posterFont = Gasoek_One({ weight: "400", preload: false });
 
+// 사진이 끝나는 자리: 가운데 높이와 기울기
+const EDGE_Y = 314;
+const EDGE_ANGLE = -0.09;
+
 /** 거친 붓 터치 한 번: 가는 획을 겹치고 끝에 물감을 튀긴다. */
 function stroke(
   ctx: CanvasRenderingContext2D,
@@ -50,14 +54,37 @@ function stroke(
   ctx.restore();
 }
 
-/** 사진: 위로 올려 채우고 아래 끝은 바탕에 스며들게 한다. */
-function fadedLayer(photo: HTMLImageElement) {
+/** 사진: 위로 올려 채우고 아래 끝은 마른 붓이 지나간 것처럼 갈라지게 자른다. */
+function brushedLayer(photo: HTMLImageElement, rand: () => number) {
   const height = 372 + EXTRA;
   const layer = document.createElement("canvas");
   layer.width = TICKET_W * TICKET_SCALE;
   layer.height = height * TICKET_SCALE;
   const ctx = layer.getContext("2d")!;
   ctx.scale(TICKET_SCALE, TICKET_SCALE);
+
+  // 먼저 남길 모양을 그린다: 위쪽 전체와 그 아래로 뻗는 붓털 자국.
+  ctx.fillRect(0, 0, TICKET_W, EDGE_Y - 26);
+  ctx.translate(TICKET_W / 2, EDGE_Y);
+  ctx.rotate(EDGE_ANGLE);
+  ctx.fillRect(-190, -60, 380, 40);
+  // 굵은 털 몇 가닥이 끝이 가늘어지며 뻗는다.
+  for (let y = -22; y < 14; y += 4.5) {
+    const low = (y + 22) / 36; // 아래 가닥일수록 짧게 끊긴다.
+    const from = -185 + rand() * 90 * low;
+    const to = 185 - rand() * 150 * low;
+    const thick = 5.5 - low * 2.5;
+    ctx.beginPath();
+    ctx.moveTo(from, y);
+    ctx.lineTo(to - 40, y);
+    ctx.lineTo(to + rand() * 25, y + thick / 2);
+    ctx.lineTo(to - 40, y + thick);
+    ctx.lineTo(from, y + thick);
+    ctx.fill();
+  }
+
+  ctx.setTransform(TICKET_SCALE, 0, 0, TICKET_SCALE, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
   const s = Math.max(TICKET_W / photo.width, height / photo.height);
   const sw = TICKET_W / s;
   const sh = height / s;
@@ -72,12 +99,6 @@ function fadedLayer(photo: HTMLImageElement) {
     TICKET_W,
     height,
   );
-  ctx.globalCompositeOperation = "destination-in";
-  const fade = ctx.createLinearGradient(0, 0, 0, height);
-  fade.addColorStop(0.64, "#000");
-  fade.addColorStop((height - PHOTO_LIFT) / height, "rgba(0,0,0,0)");
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, TICKET_W, height);
   return layer;
 }
 
@@ -110,14 +131,14 @@ function lettering(ctx: CanvasRenderingContext2D, value: string) {
   };
 
   const space = value.lastIndexOf(" ");
-  const main = line(value.slice(space + 1), 74, base, 248);
+  const main = line(value.slice(space + 1), 66, base, 224);
   if (space > 0) {
-    line(value.slice(0, space), 40, base - main.size - 8, 210);
+    line(value.slice(0, space), 34, base - main.size - 8, 210);
   }
 
   // 아랫줄을 비스듬히 벤다.
   const left = TICKET_W / 2 - main.width / 2;
-  const unit = main.size / 74;
+  const unit = main.size / 66;
   g.globalCompositeOperation = "destination-out";
   g.lineWidth = 2.2;
   for (const [from, y1, to, y2] of [
@@ -149,7 +170,7 @@ function lettering(ctx: CanvasRenderingContext2D, value: string) {
   ctx.shadowColor = "rgba(20,0,6,0.85)";
   ctx.shadowBlur = 8 * TICKET_SCALE;
   ctx.shadowOffsetY = 4 * TICKET_SCALE;
-  ctx.drawImage(layer, 0, 368 - base, TICKET_W, height);
+  ctx.drawImage(layer, 0, 376 - base, TICKET_W, height);
   ctx.restore();
 }
 
@@ -158,12 +179,12 @@ export const kiwoom: Theme = {
   nickname: "히어로즈",
   headline: "SEOUL",
   ink: "#3a0616",
-  paper: "rgba(255,249,238,0.68)",
+  paper: "rgba(255,249,238,0.92)",
   accent: "#b38a3a",
   line: "rgba(243,220,158,0.85)",
   dots: "rgba(243,220,158,0.7)",
   pale: false,
-  headlineFont: () => `74px ${posterFont.style.fontFamily}`,
+  headlineFont: () => `66px ${posterFont.style.fontFamily}`,
   draw(ctx, { ticket, picture, headline, rand }) {
     const base = ctx.createLinearGradient(0, 0, 0, TICKET_H);
     base.addColorStop(0, "#4a0417");
@@ -181,14 +202,23 @@ export const kiwoom: Theme = {
 
     if (ticket.image) {
       // 사진 위에는 붓 터치를 올리지 않는다.
-      ctx.drawImage(fadedLayer(picture), 0, 0, TICKET_W, 372 + EXTRA);
+      ctx.drawImage(
+        brushedLayer(picture, rand),
+        0,
+        0,
+        TICKET_W,
+        372 + EXTRA,
+      );
+      // 찢긴 끝을 따라 긋는 붓 획
+      stroke(ctx, rand, [-25, EDGE_Y + 26, 350, 16, EDGE_ANGLE], "#f6e7c8");
+      stroke(ctx, rand, [-25, EDGE_Y + 40, 350, 30, EDGE_ANGLE], "#c01440");
     } else {
       ctx.drawImage(picture, 8, 76 + EXTRA / 2, 284, (284 * 245) / 406);
       // 큰 글자 밑을 받치는 어두운 터치
       stroke(ctx, rand, [-30, 336, 330, 62, -0.07], "#1c0208");
     }
 
-    stroke(ctx, rand, [60, 381, 250, 14, -0.1], "#e0b866");
+    stroke(ctx, rand, [60, 386, 250, 12, -0.08], "#e0b866");
     lettering(ctx, headline);
   },
 };
