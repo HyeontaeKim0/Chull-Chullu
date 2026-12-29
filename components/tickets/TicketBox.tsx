@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { preload } from "react-dom";
 import {
@@ -19,19 +19,21 @@ import {
   type TicketEdit,
   type Weather,
 } from "@/lib/tickets/ticket";
-import { getStadiumLabel } from "@/lib/utils/stadiums";
-import { findTeam, type TeamCode } from "@/lib/utils/teams";
-import { longDate, shortName } from "./shared/format";
+import { findTeam } from "@/lib/utils/teams";
 import PhotoFramer from "./shared/PhotoFramer";
 import { resizePhoto } from "./shared/resizePhoto";
-import StadiumArt, { stadiumArt, ticketPhoto } from "./shared/StadiumArt";
+import { stadiumArt, ticketPhoto } from "./shared/StadiumArt";
 import EmptyTicket from "./box/EmptyTicket";
 import RecordSummary from "./box/RecordSummary";
 import TeamFilter from "./box/TeamFilter";
+import TicketShelf from "./box/TicketShelf";
 import TicketCard from "./card/TicketCard";
 import TicketForm from "./form/TicketForm";
 import styles from "./tickets.module.css";
 import { saveTicket } from "./art/ticketImage";
+
+const WRITE_BUTTON =
+  "h-13 shrink-0 cursor-pointer rounded-2xl bg-signature font-title text-base text-white transition-transform active:scale-95";
 
 function countResults(tickets: TicketData[]) {
   const count = { 승: 0, 무: 0, 패: 0 };
@@ -290,6 +292,11 @@ export default function TicketBox({
     router.refresh();
   };
 
+  const write = () => {
+    setError("");
+    setWriting(true);
+  };
+
   if (writing && open.length > 0) {
     return (
       <TicketForm
@@ -322,49 +329,25 @@ export default function TicketBox({
                 : "var(--color-signature)"
             }
           />
-          <ul className="pb-4">
-            {shown.map((ticket) => (
-              <li key={ticket.id} className={styles.slot}>
-                <button
-                  type="button"
-                  onClick={() => lift(ticket.id)}
-                  className={`${styles.mini} ${lifted === ticket.id ? styles.lifted : ""}`}
-                  style={
-                    { "--c": findTeam(ticket.home)!.color } as CSSProperties
-                  }
-                >
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-title text-xl">
-                      {shortName(ticket.home)} {ticket.homeScore} :{" "}
-                      {ticket.awayScore} {shortName(ticket.away)}
-                    </span>
-                    <span className="text-xs opacity-75">
-                      {longDate(ticket.date).slice(5)}
-                    </span>
-                  </span>
-                  <span className="text-xs opacity-75">
-                    {getStadiumLabel(ticket.home as TeamCode, ticket.date)}
-                  </span>
-                  <StadiumArt code={ticket.home} className={styles.miniArt} />
-                </button>
-              </li>
-            ))}
-          </ul>
+          {/* 티켓이 쌓여도 내려가지 않게 목록 위에 둔다. */}
+          {open.length > 0 && (
+            <button type="button" onClick={write} className={WRITE_BUTTON}>
+              새 티켓 발권하기
+            </button>
+          )}
+          <TicketShelf
+            tickets={shown}
+            lifted={lifted}
+            onOpen={lift}
+          />
         </>
       ) : (
         <EmptyTicket team={team} ready={open.length > 0} />
       )}
 
-      {open.length > 0 && (
-        <button
-          type="button"
-          onClick={() => {
-            setError("");
-            setWriting(true);
-          }}
-          className="h-13 cursor-pointer rounded-2xl bg-signature font-title text-base text-white transition-transform active:scale-95"
-        >
-          {tickets.length > 0 ? "새 티켓 발권하기" : "다녀온 경기 고르기"}
+      {tickets.length === 0 && open.length > 0 && (
+        <button type="button" onClick={write} className={WRITE_BUTTON}>
+          다녀온 경기 고르기
         </button>
       )}
 
