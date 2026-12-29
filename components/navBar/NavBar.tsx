@@ -17,7 +17,7 @@ export default function NavBar() {
 
   return (
     <>
-      <div className="flex h-14 items-center px-4 md:px-5 bg-white border-b border-line sticky top-0 z-40">
+      <div data-topbar className="flex h-14 items-center px-4 md:px-5 bg-white sticky top-0 z-40">
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4 md:gap-6">
             {/* 모바일: 예전 로고 자리에 캘린더|순위 토글. 두 화면에서만 보인다. */}

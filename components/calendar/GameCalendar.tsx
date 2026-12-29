@@ -6,6 +6,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { ChevronLeft, ChevronRight, Ticket } from "lucide-react";
 import TeamCharacter, { characterSrc } from "@/components/team/TeamCharacter";
+import Snow from "./Snow";
 import { buildMonthWeeks } from "@/lib/games/calendar";
 import {
   GAMES,
@@ -110,6 +111,8 @@ export default function GameCalendar({
 
   return (
     <div className="flex flex-col gap-3">
+      {/* 겨울(12~2월)에만 */}
+      {[12, 1, 2].includes(Number(today.slice(5, 7))) && <Snow />}
       <div className="flex items-center justify-between">
         <button
           type="button"
