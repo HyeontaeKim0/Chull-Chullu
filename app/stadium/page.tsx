@@ -51,7 +51,7 @@ export default async function StadiumListPage() {
                   style={{
                     backgroundImage: teamStripes(first, second ?? first),
                   }}
-                  className="flex items-center gap-3 rounded-xl border border-[#e5e5e5] bg-white py-3 pl-4 pr-3 hover:border-signature"
+                  className="flex items-center gap-3 rounded-2xl border border-transparent bg-white py-3 pl-4 pr-3 hover:border-signature"
                 >
                   <Image
                     src={`/stadiums/${art.code}.webp`}
@@ -64,7 +64,7 @@ export default async function StadiumListPage() {
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-sm font-bold">{stadium.name}</span>
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-xs text-[#737373]">
+                      <span className="truncate text-xs text-caption">
                         {teams.map((t) => t.name).join(" · ")}
                       </span>
                       {stadium.id === mine?.id && (
@@ -76,7 +76,7 @@ export default async function StadiumListPage() {
                   </span>
                   <ChevronRight
                     aria-hidden
-                    className="h-4 w-4 shrink-0 text-[#a3a3a3]"
+                    className="h-4 w-4 shrink-0 text-caption"
                   />
                 </Link>
               </li>

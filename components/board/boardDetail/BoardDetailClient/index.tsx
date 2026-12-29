@@ -59,7 +59,7 @@ export default function BoardDetailClient({
   };
 
   return (
-    <article className="flex flex-col bg-white rounded-lg border border-[#e5e5e5] px-4 py-5 md:px-8 md:py-8 gap-5 md:gap-6">
+    <article className="flex flex-col bg-white rounded-2xl px-4 py-5 md:px-8 md:py-8 gap-5 md:gap-6">
       <PostHeader post={post} editor={editor} viewCount={viewCount} />
       <PostBody post={post} editor={editor} />
       <LikeShareBar

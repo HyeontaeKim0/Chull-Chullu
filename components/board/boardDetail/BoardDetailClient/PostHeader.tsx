@@ -31,10 +31,10 @@ export default function PostHeader({
                     key={key}
                     type="button"
                     onClick={() => editor.setCategory(key)}
-                    className={`px-3 py-1 rounded-sm text-xs font-semibold border transition-colors ${
+                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
                       editor.category === key
                         ? "bg-signature text-white border-signature"
-                        : "bg-white text-[#555555] border-[#e5e5e5] hover:border-signature hover:text-signature"
+                        : "bg-white text-body border-line hover:border-signature hover:text-signature"
                     }`}
                   >
                     {label}
@@ -42,7 +42,7 @@ export default function PostHeader({
                 ))}
             </div>
           ) : (
-            <span className="text-[11px] font-medium text-[#6b7684] bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
+            <span className="text-[11px] font-medium text-caption bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
               {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
             </span>
           )}
@@ -55,10 +55,10 @@ export default function PostHeader({
               onChange={(e) => editor.setTitle(e.target.value)}
               maxLength={100}
               placeholder="제목을 입력해주세요"
-              className="w-full border border-[#e5e5e5] rounded-lg px-4 py-2.5 text-base font-bold text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors"
+              className="w-full border border-line rounded-lg px-4 py-2.5 text-base font-bold text-ink placeholder-hint focus:outline-none focus:border-signature transition-colors"
             />
           ) : (
-            <h1 className="text-lg md:text-xl font-bold text-[#111111] leading-snug">
+            <h1 className="text-lg md:text-xl font-bold text-ink leading-snug">
               {post.title}
             </h1>
           )}
@@ -66,7 +66,7 @@ export default function PostHeader({
       </div>
 
       {/* 작성자 정보 + 메타 */}
-      <div className="flex items-center justify-between gap-3 text-xs text-[#737373] border-b border-neutral-200 pb-5">
+      <div className="flex items-center justify-between gap-3 text-xs text-caption border-b border-line pb-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <ProfileAvatar
             team={post.author.team}
@@ -74,7 +74,7 @@ export default function PostHeader({
             isOperator={post.author.role === "ADMIN"}
           />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-sm font-semibold text-[#333333]">
+            <span className="truncate text-sm font-semibold text-body">
               {post.author.displayName}
             </span>
             <span>{formatDate(post.createdAt)}</span>

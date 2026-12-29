@@ -28,7 +28,7 @@ export default function ShareButton({ title }: { title: string }) {
     <button
       type="button"
       onClick={handleShare}
-      className="flex items-center gap-1.5 self-stretch rounded-lg border border-[#e5e5e5] px-4 text-sm font-semibold text-[#111111] hover:bg-[#f5f5f5] cursor-pointer"
+      className="flex items-center gap-1.5 self-stretch rounded-lg border border-line px-4 text-sm font-semibold text-ink hover:bg-[#f5f5f5] cursor-pointer"
     >
       <Share2 className="h-3.5 w-3.5" aria-hidden />
       <span aria-live="polite">{copied ? "링크를 복사했어요" : "공유"}</span>

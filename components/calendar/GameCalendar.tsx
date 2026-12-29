@@ -124,7 +124,7 @@ export default function GameCalendar({
             {year}년 {month}월
           </span>
           {hasResults && (
-            <span className="text-xs text-[#737373]">
+            <span className="text-xs text-caption">
               {record.승}승 {record.무 > 0 && `${record.무}무 `}
               {record.패}패
             </span>
@@ -156,7 +156,7 @@ export default function GameCalendar({
             />
             <div className="min-w-0">
               {rest.date && (
-                <p className="text-xs text-[#8b95a1]">{rest.date}</p>
+                <p className="text-xs text-caption">{rest.date}</p>
               )}
               <p className="mt-1 text-base font-bold break-keep">
                 {rest.message}
@@ -200,7 +200,7 @@ export default function GameCalendar({
                 />
                 <p className="flex items-baseline gap-1">
                   <span className="text-sm font-bold">{side.team.short}</span>
-                  <span className="text-xs text-[#8b95a1]">
+                  <span className="text-xs text-caption">
                     {side.isHome ? "홈" : "원정"}
                   </span>
                 </p>
@@ -209,7 +209,7 @@ export default function GameCalendar({
 
             return (
               <div key={game.id} className="rounded-2xl bg-white px-3 py-3">
-                <p className="text-center text-xs text-[#8b95a1]">
+                <p className="text-center text-xs text-caption">
                   {game.series && `${game.series} · `}
                   {month}월 {Number(game.date.slice(8))}일(
                   {WEEKDAYS[(day + 6) % 7]}){game.time && ` ${game.time}`} ·{" "}
@@ -220,22 +220,22 @@ export default function GameCalendar({
                   {left}
                   <div className="flex min-w-24 flex-col items-center gap-1.5">
                     {game.canceled ? (
-                      <p className="font-title text-xl leading-none text-[#b0b8c1]">
+                      <p className="font-title text-xl leading-none text-hint">
                         취소
                       </p>
                     ) : played ? (
                       <p className="flex items-center gap-2 font-title text-3xl leading-none">
                         <span
                           className={
-                            sides[0].result === "패" ? "text-[#b0b8c1]" : ""
+                            sides[0].result === "패" ? "text-hint" : ""
                           }
                         >
                           {sides[0].score}
                         </span>
-                        <span className="text-xl text-[#b0b8c1]">:</span>
+                        <span className="text-xl text-hint">:</span>
                         <span
                           className={
-                            sides[1].result === "패" ? "text-[#b0b8c1]" : ""
+                            sides[1].result === "패" ? "text-hint" : ""
                           }
                         >
                           {sides[1].score}
@@ -253,7 +253,7 @@ export default function GameCalendar({
                           </span>
                         )}
                         {showVs && (
-                          <span className="font-title text-2xl leading-none text-[#b0b8c1]">
+                          <span className="font-title text-2xl leading-none text-hint">
                             VS
                           </span>
                         )}
@@ -263,7 +263,7 @@ export default function GameCalendar({
                     {canTicket && (
                       <Link
                         href={`/tickets?game=${encodeURIComponent(game.id)}`}
-                        className="flex h-8 w-full items-center justify-center rounded-lg border border-[#e1e4e9] px-2 text-xs font-bold whitespace-nowrap"
+                        className="flex h-8 w-full items-center justify-center rounded-lg border border-edge px-2 text-xs font-bold whitespace-nowrap"
                       >
                         {ticketed.has(game.id)
                           ? "티켓 보기"
@@ -293,25 +293,25 @@ export default function GameCalendar({
       </div>
 
       {/* 선 없는 월 달력. 한 시리즈는 띠 하나로 이어 그린다(홈: 흰 바탕에 테두리, 원정: 팀 색 채움 — 흰 유니폼이 홈). */}
-      <div className="rounded-xl bg-white px-1 py-2">
+      <div className="rounded-2xl bg-white px-1 py-2">
         <div className="flex items-center justify-end px-4 gap-2 mt-1">
           <div className="flex items-center gap-2">
             <div
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: mine.color }}
             />
-            <span className="text-xs text-[#8b95a1]">원정 경기</span>
+            <span className="text-xs text-caption">원정 경기</span>
           </div>
-          <span className="text-xs text-[#8b95a1]">·</span>
+          <span className="text-xs text-caption">·</span>
           <div className="flex items-center gap-2">
             <div
               className="w-2 h-2 rounded-full bg-white border border-solid"
               style={{ borderColor: mine.color }}
             />
-            <span className="text-xs text-[#8b95a1]">홈 경기</span>
+            <span className="text-xs text-caption">홈 경기</span>
           </div>
         </div>
-        <div className="grid grid-cols-7 pb-1 mt-2 text-center text-xs text-[#737373]">
+        <div className="grid grid-cols-7 pb-1 mt-2 text-center text-xs text-caption">
           {WEEKDAYS.map((weekday) => (
             <span key={weekday}>{weekday}</span>
           ))}
@@ -363,8 +363,8 @@ export default function GameCalendar({
                       isSelected
                         ? "font-bold text-white"
                         : dayGames
-                          ? "text-[#111111]"
-                          : "text-[#a3a3a3]"
+                          ? "text-ink"
+                          : "text-hint"
                     } ${date === today ? "font-bold underline underline-offset-4" : ""}`}
                   >
                     {Number(date.slice(8))}
@@ -389,8 +389,8 @@ export default function GameCalendar({
                               result === "승"
                                 ? "font-extrabold"
                                 : result === "무"
-                                  ? "text-[#525252]"
-                                  : "text-[#a3a3a3]"
+                                  ? "text-body"
+                                  : "text-caption"
                             }
                           >
                             {result ?? (g.canceled ? "취소" : "·")}

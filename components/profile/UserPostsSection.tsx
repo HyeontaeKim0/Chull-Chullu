@@ -13,12 +13,12 @@ export default function UserPostsSection({
     <section className="flex flex-col gap-4 w-full">
       {!hideHeader && (
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold text-[#111111]">작성한 글</h2>
-          <span className="text-sm text-[#737373]">({posts.length}개)</span>
+          <h2 className="text-lg font-bold text-ink">작성한 글</h2>
+          <span className="text-sm text-caption">({posts.length}개)</span>
         </div>
       )}
       {posts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 rounded-lg bg-white border border-neutral-200 text-[#737373]">
+        <div className="flex flex-col items-center justify-center py-12 rounded-2xl bg-white text-caption">
           <p className="text-sm font-semibold">아직 작성한 글이 없어요</p>
           <Link
             href="/board/create"

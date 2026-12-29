@@ -88,10 +88,10 @@ export default async function BoardDetailPage({
     return (
       <div className="flex flex-1 font-sans w-full">
         <div className="flex flex-col items-center gap-4 w-full max-w-3xl mx-auto px-4 py-16 text-center">
-          <p className="text-base font-bold text-[#111111]">
+          <p className="text-base font-bold text-ink">
             차단한 사용자의 글이에요
           </p>
-          <p className="text-sm text-[#737373]">
+          <p className="text-sm text-caption">
             마이페이지의 “차단한 사용자”에서 해제하면 다시 볼 수 있어요.
           </p>
           <Link href="/board" className="text-sm underline">
@@ -118,7 +118,7 @@ export default async function BoardDetailPage({
         {/* 뒤로가기 */}
         <Link
           href="/board"
-          className="flex items-center gap-1.5 text-sm text-[#737373] hover:text-[#111111] transition-colors w-fit"
+          className="flex items-center gap-1.5 text-sm text-caption hover:text-ink transition-colors w-fit"
         >
           <svg
             width="16"
@@ -142,7 +142,7 @@ export default async function BoardDetailPage({
         />
 
         {/* 댓글 섹션 */}
-        <div className="bg-white rounded-lg border border-[#e5e5e5] px-4 py-5 md:px-8 md:py-6">
+        <div className="bg-white rounded-2xl px-4 py-5 md:px-8 md:py-6">
           <CommentSection
             postId={post.id}
             comments={comments}

@@ -42,11 +42,11 @@ export default function DeleteAccountSection({
   };
 
   return (
-    <section className="flex flex-col items-start gap-2 border-t border-[#e5e5e5] pt-6">
+    <section className="flex flex-col items-start gap-2 border-t border-line pt-6">
       <button
         type="button"
         onClick={modal.open}
-        className="text-sm text-[#737373] underline cursor-pointer"
+        className="text-sm text-caption underline cursor-pointer"
       >
         회원 탈퇴
       </button>
@@ -59,25 +59,25 @@ export default function DeleteAccountSection({
                 <Modal.CloseTrigger
                   onPress={close}
                   isDisabled={isPending}
-                  className="text-[#737373] hover:text-[#111111] transition-colors text-xl disabled:opacity-40"
+                  className="text-caption hover:text-ink transition-colors text-xl disabled:opacity-40"
                 />
               </Modal.Header>
               <Modal.Body className="flex flex-col gap-4 pb-2">
-                <Modal.Heading className="text-center text-lg font-bold text-[#111111]">
+                <Modal.Heading className="text-center text-lg font-bold text-ink">
                   정말 탈퇴하시겠어요?
                 </Modal.Heading>
                 {isAdmin ? (
-                  <p className="text-sm text-[#525252]">
+                  <p className="text-sm text-body">
                     관리자 계정은 직접 탈퇴할 수 없어요.
                   </p>
                 ) : (
                   <>
-                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-[#525252] mt-5">
+                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-body mt-5">
                       <li>내가 쓴 글과 댓글, 올린 사진이 모두 삭제돼요.</li>
                       <li>내가 누른 좋아요와 받은 알림도 사라져요.</li>
                       <li>삭제한 내용은 되돌릴 수 없어요.</li>
                     </ul>
-                    <label className="flex flex-col gap-1.5 text-sm text-[#333333]">
+                    <label className="flex flex-col gap-1.5 text-sm text-body">
                       <span>
                         확인을 위해 <b>{CONFIRM_WORD}</b>를 입력해 주세요.
                       </span>
@@ -86,7 +86,7 @@ export default function DeleteAccountSection({
                         onChange={(e) => setTyped(e.target.value)}
                         disabled={isPending}
                         autoComplete="off"
-                        className=" mt-5 rounded-lg border border-[#d4d4d4] px-3 py-2.5 text-base focus:outline-none focus:border-red-500"
+                        className=" mt-5 rounded-lg border border-edge px-3 py-2.5 text-base focus:outline-none focus:border-red-500"
                       />
                     </label>
                     {error && (
@@ -102,7 +102,7 @@ export default function DeleteAccountSection({
                   type="button"
                   onClick={close}
                   disabled={isPending}
-                  className="flex-1 rounded-lg border border-[#e5e5e5] px-4 py-2.5 text-sm font-semibold text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-40"
+                  className="flex-1 rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-body hover:bg-[#f5f5f5] disabled:opacity-40"
                 >
                   취소
                 </button>

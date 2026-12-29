@@ -113,14 +113,14 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
             ref={mapEl}
             className={`h-[20vh] min-h-24 max-h-40 w-full ${
               touch && !interactive ? "touch-pan-y" : ""
-            } rounded-xl border border-[#d4d4d4] bg-[#f5f5f5]`}
+            } rounded-xl border border-edge bg-[#f5f5f5]`}
             aria-label={`${stadiumName} 지도`}
           />
           {touch && (
             <button
               type="button"
               onClick={() => setInteractive(!interactive)}
-              className="absolute bottom-2 left-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#333333] shadow"
+              className="absolute bottom-2 left-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-body shadow"
             >
               {interactive ? "지도 고정" : "지도 움직이기"}
             </button>
@@ -129,7 +129,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
             <button
               type="button"
               onClick={() => setSelected("")}
-              className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#333333] shadow"
+              className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-body shadow"
             >
               전체 보기
             </button>
@@ -164,7 +164,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
         </div>
       </div>
       {places.length > 0 && current.length === 0 && (
-        <p className="rounded-xl border border-[#e5e5e5] bg-white px-4 py-6 text-center text-sm text-[#737373]">
+        <p className="rounded-2xl bg-white px-4 py-6 text-center text-sm text-caption">
           {tab === "inside"
             ? "지도에서 구장 안 매장을 찾지 못했어요."
             : "구장 주변 식당을 찾지 못했어요."}
@@ -187,7 +187,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          className="w-full rounded-xl border border-[#d4d4d4] bg-white py-2.5 text-sm font-semibold text-[#333333]"
+          className="w-full rounded-xl border border-edge bg-white py-2.5 text-sm font-semibold text-body"
         >
           {expanded ? "접기" : `${current.length - PREVIEW_COUNT}곳 더보기`}
         </button>

@@ -101,9 +101,9 @@ export default function CommentItem({
 
   const indentClass =
     depth === 1
-      ? "ml-8 pl-4 border-l-2 border-[#e5e5e5]"
+      ? "ml-8 pl-4 border-l-2 border-line"
       : depth === 2
-        ? "ml-8 pl-4 border-l-2 border-[#e5e5e5]"
+        ? "ml-8 pl-4 border-l-2 border-line"
         : "";
 
   // 대댓글
@@ -130,7 +130,7 @@ export default function CommentItem({
   if (comment.isDeleted) {
     return (
       <li id={`comment-${comment.id}`} className={indentClass}>
-        <p className="py-3 text-sm text-[#a3a3a3]">삭제된 댓글입니다.</p>
+        <p className="py-3 text-sm text-caption">삭제된 댓글입니다.</p>
         {repliesList}
       </li>
     );
@@ -150,7 +150,7 @@ export default function CommentItem({
           </div>
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-[#333333]">
+              <span className="text-xs font-semibold text-body">
                 {comment.author.displayName}
               </span>
               {isPostAuthor && (
@@ -171,12 +171,12 @@ export default function CommentItem({
                 onCancel={() => setIsEditing(false)}
               />
             ) : (
-              <p className="text-sm text-[#111111] leading-relaxed whitespace-pre-wrap mt-1">
+              <p className="text-sm text-ink leading-relaxed whitespace-pre-wrap mt-1">
                 {comment.content}
               </p>
             )}
 
-            <span className="text-xs text-[#737373] mt-1">
+            <span className="text-xs text-caption mt-1">
               {formatRelativeTime(comment.createdAt)}
               {comment.isEdited && " · 수정됨"}
             </span>
@@ -189,7 +189,7 @@ export default function CommentItem({
                       setShowReplyForm((v) => !v);
                     }
                   }}
-                  className="text-xs text-[#737373] hover:text-signature transition-colors"
+                  className="text-xs text-caption hover:text-signature transition-colors"
                 >
                   {showReplyForm ? "취소" : "답글"}
                 </button>
@@ -203,7 +203,7 @@ export default function CommentItem({
               {comment.isMine && !isEditing && (
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="text-xs text-[#737373] hover:text-signature transition-colors"
+                  className="text-xs text-caption hover:text-signature transition-colors"
                 >
                   수정
                 </button>
@@ -212,7 +212,7 @@ export default function CommentItem({
                 <button
                   onClick={deleteModalState.open}
                   disabled={isDeleting}
-                  className="text-xs text-[#737373] hover:text-red-400 transition-colors disabled:opacity-50"
+                  className="text-xs text-caption hover:text-red-400 transition-colors disabled:opacity-50"
                 >
                   삭제
                 </button>
@@ -225,7 +225,7 @@ export default function CommentItem({
           onClick={handleToggleLike}
           disabled={isLikePending}
           className={`items-center gap-1 text-xs transition-colors disabled:cursor-default ${
-            isLiked ? "text-red-500" : "text-[#737373] hover:text-red-400"
+            isLiked ? "text-red-500" : "text-caption hover:text-red-400"
           }`}
           aria-label={isLiked ? "좋아요 취소" : "좋아요"}
         >

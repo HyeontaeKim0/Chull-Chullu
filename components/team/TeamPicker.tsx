@@ -53,7 +53,7 @@ export default function TeamPicker({
             className={`flex flex-col items-center overflow-hidden rounded-lg border-2 bg-white transition-colors cursor-pointer disabled:opacity-50 ${
               selected === team.code
                 ? ""
-                : "border-[#d4d4d4] hover:border-(--team-color)"
+                : "border-edge hover:border-(--team-color)"
             }`}
           >
             <span className="flex w-full justify-center px-3 pt-4 pb-3">
@@ -74,7 +74,7 @@ export default function TeamPicker({
                   : undefined
               }
               className={`w-full py-2 text-sm font-bold ${
-                selected === team.code ? "text-white" : "text-[#111111]"
+                selected === team.code ? "text-white" : "text-ink"
               }`}
             >
               {team.name}

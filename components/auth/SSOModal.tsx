@@ -30,17 +30,17 @@ export default function SSOModal({ state }: SSOModalProps) {
         <Modal.Container placement="center" size="sm">
           <Modal.Dialog className="bg-[#ffffff] rounded-2xl p-8">
             <Modal.Header className="flex justify-end">
-              <Modal.CloseTrigger className="text-[#737373] hover:text-[#111111] transition-colors text-xl" />
+              <Modal.CloseTrigger className="text-caption hover:text-ink transition-colors text-xl" />
             </Modal.Header>
 
             <Modal.Body className="flex flex-col items-center gap-6 pb-4">
               <span className="font-title text-4xl text-signature">{SERVICE_NAME}</span>
 
               <div className="flex flex-col items-center gap-1 text-center">
-                <Modal.Heading className="text-lg font-bold text-[#111111]">
+                <Modal.Heading className="text-lg font-bold text-ink">
                   로그인이 필요해요
                 </Modal.Heading>
-                <p className="text-sm text-[#737373]">
+                <p className="text-sm text-caption">
                   {SERVICE_NAME}를 이용하려면 먼저 로그인해 주세요.
                 </p>
               </div>
@@ -48,7 +48,7 @@ export default function SSOModal({ state }: SSOModalProps) {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="flex items-center gap-2 w-full justify-center rounded-sm bg-signature px-6 py-3 text-sm font-semibold text-white hover:brightness-90 transition-colors cursor-pointer"
+                className="flex items-center gap-2 w-full justify-center rounded-2xl bg-signature px-6 py-3 text-sm font-semibold text-white hover:brightness-90 transition-colors cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
                   <path
@@ -70,7 +70,7 @@ export default function SSOModal({ state }: SSOModalProps) {
                 </svg>
                 Google로 시작하기
               </button>
-              <p className="text-center text-xs text-[#737373]">
+              <p className="text-center text-xs text-caption">
                 시작하면{" "}
                 <Link href="/terms" className="underline">
                   이용약관

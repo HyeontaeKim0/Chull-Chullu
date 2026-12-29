@@ -16,9 +16,9 @@ export function LegalDoc({
           <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal">
             {title}
           </h1>
-          {intro && <p className="text-sm text-[#525252]">{intro}</p>}
+          {intro && <p className="text-sm text-body">{intro}</p>}
         </header>
-        <div className="flex flex-col gap-6 rounded-lg border border-[#e5e5e5] bg-white px-4 py-5 md:px-8 md:py-8 text-sm leading-7 text-[#333333]">
+        <div className="flex flex-col gap-6 rounded-2xl bg-white px-4 py-5 md:px-8 md:py-8 text-sm leading-7 text-body">
           {children}
         </div>
       </article>
@@ -35,7 +35,7 @@ export function LegalSection({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-base font-bold text-[#111111]">{title}</h2>
+      <h2 className="text-base font-bold text-ink">{title}</h2>
       {children}
     </section>
   );

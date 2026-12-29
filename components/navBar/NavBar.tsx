@@ -17,7 +17,7 @@ export default function NavBar() {
 
   return (
     <>
-      <div className="flex h-14 items-center px-4 md:px-5 bg-white border-b border-[#e5e5e5] sticky top-0 z-40">
+      <div className="flex h-14 items-center px-4 md:px-5 bg-white border-b border-line sticky top-0 z-40">
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4 md:gap-6">
             {/* 모바일: 예전 로고 자리에 캘린더|순위 토글. 두 화면에서만 보인다. */}
@@ -26,7 +26,7 @@ export default function NavBar() {
             )}
             {/* 모바일: 캘린더 외의 탭은 지금 위치를 왼쪽에 적는다. */}
             {currentTab && currentTab.href !== "/home" && (
-              <span className="text-lg font-bold text-[#191f28] md:hidden">
+              <span className="text-lg font-bold text-ink md:hidden">
                 {currentTab.label}
               </span>
             )}
@@ -34,7 +34,7 @@ export default function NavBar() {
               {navItems.map((item) => {
                 const isActive = isNavActive(item.href, pathname);
                 const className = `text-sm font-semibold cursor-pointer ${
-                  isActive ? "text-signature" : "text-[#737373]"
+                  isActive ? "text-signature" : "text-caption"
                 }`;
 
                 return item.requiresAuth && !session ? (

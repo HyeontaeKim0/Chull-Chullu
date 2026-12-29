@@ -79,7 +79,7 @@ export default function CommentSection({
         >
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span className="text-sm font-bold text-[#333333]">
+        <span className="text-sm font-bold text-body">
           댓글 <span className="text-signature font-bold">{totalCount}</span>
         </span>
       </div>
@@ -95,11 +95,11 @@ export default function CommentSection({
 
       {/* 댓글 목록 */}
       {comments.length === 0 ? (
-        <div className="text-center py-8 text-sm text-[#737373]">
+        <div className="text-center py-8 text-sm text-caption">
           첫 번째 댓글을 남겨보세요 :)
         </div>
       ) : (
-        <ul className="flex flex-col divide-y divide-neutral-200">
+        <ul className="flex flex-col divide-y divide-line">
           {comments.map((comment) => (
             <CommentItem
               key={comment.id}

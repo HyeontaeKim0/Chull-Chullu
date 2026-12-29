@@ -36,16 +36,16 @@ export default function DeleteConfirmModal({
           <Modal.Dialog className="bg-[#ffffff] rounded-2xl p-6 md:p-8">
             <Modal.Header className="flex justify-end">
               <Modal.CloseTrigger
-                className="text-[#737373] hover:text-[#111111] transition-colors text-xl disabled:opacity-40 disabled:cursor-not-allowed"
+                className="text-caption hover:text-ink transition-colors text-xl disabled:opacity-40 disabled:cursor-not-allowed"
                 isDisabled={isPending}
               />
             </Modal.Header>
 
             <Modal.Body className="flex flex-col items-center gap-3 pb-2 text-center">
-              <Modal.Heading className="text-lg font-bold text-[#111111]">
+              <Modal.Heading className="text-lg font-bold text-ink">
                 {title}
               </Modal.Heading>
-              <p className="text-sm text-[#737373]">{description}</p>
+              <p className="text-sm text-caption">{description}</p>
             </Modal.Body>
 
             <Modal.Footer className="flex gap-2 pt-4">
@@ -53,7 +53,7 @@ export default function DeleteConfirmModal({
                 type="button"
                 onClick={state.close}
                 disabled={isPending}
-                className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#e5e5e5] text-[#555555] hover:bg-[#f5f5f5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border border-line text-body hover:bg-[#f5f5f5] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {cancelLabel}
               </button>

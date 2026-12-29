@@ -45,21 +45,21 @@ export default function CommentEditForm({
   };
 
   return (
-    <div className="mt-1 flex flex-col gap-2 rounded-lg border border-[#e5e5e5] bg-[#f5f5f5] p-3">
+    <div className="mt-1 flex flex-col gap-2 rounded-lg border border-line bg-[#f5f5f5] p-3">
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
         rows={3}
         maxLength={500}
         autoFocus
-        className="w-full resize-none bg-transparent text-sm leading-relaxed text-[#111111] placeholder-[#a3a3a3] focus:outline-none"
+        className="w-full resize-none bg-transparent text-sm leading-relaxed text-ink placeholder-hint focus:outline-none"
       />
       <div className="flex items-center justify-between">
-        <span className="text-xs text-[#737373]">{content.length}/500</span>
+        <span className="text-xs text-caption">{content.length}/500</span>
         <div className="flex gap-2">
           <button
             onClick={onCancel}
-            className="rounded-lg border border-[#e5e5e5] px-3 py-1 text-xs font-semibold text-[#555555] transition-colors hover:bg-white"
+            className="rounded-lg border border-line px-3 py-1 text-xs font-semibold text-body transition-colors hover:bg-white"
           >
             취소
           </button>

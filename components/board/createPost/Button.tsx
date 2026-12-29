@@ -47,7 +47,7 @@ export default function CreatePostButton({
   return (
     <>
       <Button
-        className="bg-signature text-white rounded-lg w-full h-[50px]"
+        className="bg-signature text-white rounded-2xl w-full h-[50px]"
         onPress={handlePress}
       >
         {label}

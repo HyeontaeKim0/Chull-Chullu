@@ -72,7 +72,7 @@ export default function MyProfile({ session }: { session: Session }) {
         variant="secondary"
         className="relative bg-transparent px-2 h-auto min-h-0 py-1"
       >
-        <Menu className="w-6 h-6 text-[#111111]" />
+        <Menu className="w-6 h-6 text-ink" />
         {unreadCount > 0 && (
           <span
             aria-hidden
@@ -85,7 +85,7 @@ export default function MyProfile({ session }: { session: Session }) {
         <Drawer.Content placement="right">
           <Drawer.Dialog className="flex flex-col h-full">
             <Drawer.Header>
-              <Drawer.CloseTrigger className="text-[#737373] hover:text-[#111111] transition-colors text-xl mt-3 mr-2" />
+              <Drawer.CloseTrigger className="text-caption hover:text-ink transition-colors text-xl mt-3 mr-2" />
               <Drawer.Heading>
                 <div className="flex items-center gap-3 mt-3">
                   <ProfileAvatar
@@ -94,10 +94,10 @@ export default function MyProfile({ session }: { session: Session }) {
                     isOperator={isOperator}
                   />
                   <div className="flex flex-col">
-                    <span className="text-base font-bold text-[#111111]">
+                    <span className="text-base font-bold text-ink">
                       {displayName}
                     </span>
-                    <span className="text-xs text-[#737373]">
+                    <span className="text-xs text-caption">
                       {session.user?.email}
                     </span>
                   </div>
@@ -112,7 +112,7 @@ export default function MyProfile({ session }: { session: Session }) {
                     <Button
                       variant="secondary"
                       size="sm"
-                      className="text-xs font-semibold text-[#555555] bg-[#f5f5f5]"
+                      className="text-xs font-semibold text-body bg-[#f5f5f5]"
                       onPress={handleMarkAllRead}
                       isDisabled={markReadMutation.isPending}
                     >
@@ -123,18 +123,18 @@ export default function MyProfile({ session }: { session: Session }) {
 
                 {isPending && notifications.length === 0 ? (
                   <div className="flex flex-1 items-center justify-center">
-                    <p className="text-sm text-center text-[#737373]">
+                    <p className="text-sm text-center text-caption">
                       알림을 불러오는 중...
                     </p>
                   </div>
                 ) : isError ? (
-                  <div className="flex flex-1 flex-col items-center justify-center text-[#737373]">
+                  <div className="flex flex-1 flex-col items-center justify-center text-caption">
                     <p className="text-sm font-semibold">
                       알림을 불러오지 못했어요
                     </p>
                   </div>
                 ) : notifications.length === 0 ? (
-                  <div className="flex flex-1 flex-col items-center justify-center text-[#737373]">
+                  <div className="flex flex-1 flex-col items-center justify-center text-caption">
                     <Bell className="w-8 h-8 mb-2 opacity-40" />
                     <p className="text-sm font-semibold">새 알림이 없어요</p>
                   </div>
@@ -152,7 +152,7 @@ export default function MyProfile({ session }: { session: Session }) {
                 <Button
                   slot="close"
                   variant="secondary"
-                  className="w-full justify-start px-4 py-3 rounded-3xl text-sm font-semibold text-[#111111] bg-[#f5f5f5] hover:bg-[#e5e5e5]"
+                  className="w-full justify-start px-4 py-3 rounded-3xl text-sm font-semibold text-ink bg-[#f5f5f5] hover:bg-[#e5e5e5]"
                   onPress={() => router.push("/profile")}
                 >
                   마이페이지

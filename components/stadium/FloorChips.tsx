@@ -24,7 +24,7 @@ export default function FloorChips({
           className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
             floor === value
               ? "border-signature bg-signature text-white"
-              : "border-[#d4d4d4] bg-white text-[#6b7684]"
+              : "border-edge bg-white text-caption"
           }`}
         >
           {value || "전체 층"}

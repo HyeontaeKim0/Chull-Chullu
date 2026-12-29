@@ -12,12 +12,12 @@ export default function UserCommentsSection({
     <section className="flex flex-col gap-4 w-full">
       {!hideHeader && (
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold text-[#111111]">작성한 댓글</h2>
-          <span className="text-sm text-[#737373]">({comments.length}개)</span>
+          <h2 className="text-lg font-bold text-ink">작성한 댓글</h2>
+          <span className="text-sm text-caption">({comments.length}개)</span>
         </div>
       )}
       {comments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 rounded-lg bg-white border border-neutral-200 text-[#737373]">
+        <div className="flex flex-col items-center justify-center py-12 rounded-2xl bg-white text-caption">
           <p className="text-sm font-semibold">아직 작성한 댓글이 없어요</p>
           <Link
             href="/board"
@@ -47,13 +47,13 @@ function CommentItem({ comment }: { comment: UserBoardComment }) {
   return (
     <Link
       href={`/board/${comment.post.id}`}
-      className="flex flex-col gap-2 rounded-lg bg-white border border-neutral-200 shadow-sm px-5 py-4 hover:shadow-md transition-shadow"
+      className="flex flex-col gap-2 rounded-2xl bg-white px-5 py-4"
     >
-      <p className="text-sm text-[#111111] leading-relaxed line-clamp-2">
+      <p className="text-sm text-ink leading-relaxed line-clamp-2">
         {comment.content}
       </p>
-      <div className="flex items-center justify-between text-xs text-[#737373] border-t border-neutral-200 pt-2">
-        <span className="font-semibold text-[#555555] line-clamp-1">
+      <div className="flex items-center justify-between text-xs text-caption border-t border-line pt-2">
+        <span className="font-semibold text-body line-clamp-1">
           {comment.post.title}
         </span>
         <span className="shrink-0 ml-2">{formattedDate}</span>

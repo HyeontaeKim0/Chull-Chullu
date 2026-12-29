@@ -46,7 +46,7 @@ export default async function StadiumPage({
       <div className="flex flex-col gap-3 md:gap-6 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
         <Link
           href="/stadium"
-          className="w-fit text-sm text-[#737373] underline"
+          className="w-fit text-sm text-caption underline"
         >
           ← 구장 목록
         </Link>
@@ -62,19 +62,19 @@ export default async function StadiumPage({
 
         <section className="flex flex-col gap-3 mt-10">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-[#333333]">
+            <h2 className="text-sm font-bold text-body">
               팬들이 남긴 후기 ({posts.length})
             </h2>
             <Link
               href="/board?category=food"
-              className="text-xs text-[#737373] underline"
+              className="text-xs text-caption underline"
             >
               먹거리 글 전체
             </Link>
           </div>
           <CreatePostButton href={writeHref} label="+ 구장 먹거리 후기 쓰기" />
           {posts.length === 0 ? (
-            <div className="rounded-xl border border-[#e5e5e5] bg-white px-4 py-10 text-center text-sm text-[#737373]">
+            <div className="rounded-2xl bg-white px-4 py-10 text-center text-sm text-caption">
               아직 후기가 없어요. 어떤 음식을 어느 구역에서 팔았는지 첫 후기를
               남겨주세요.
             </div>
@@ -87,7 +87,7 @@ export default async function StadiumPage({
               ))}
             </div>
           )}
-          <p className="text-xs text-[#737373]">
+          <p className="text-xs text-caption">
             메뉴와 매장은 시즌마다 바뀔 수 있어요. 후기 작성 시점을 함께
             적어주시면 도움이 돼요.
           </p>

@@ -54,7 +54,7 @@ export default function LikeShareBar({
         isSelected={isLiked}
         onPress={handleToggleLike}
         isDisabled={isLikePending}
-        className="flex items-center gap-1.5 rounded-lg border border-[#e5e5e5] bg-white! px-4 py-2 text-sm font-semibold text-[#111111] hover:bg-[#f5f5f5]! transition-colors disabled:opacity-50 cursor-pointer"
+        className="flex items-center gap-1.5 rounded-lg border border-line bg-white! px-4 py-2 text-sm font-semibold text-ink hover:bg-[#f5f5f5]! transition-colors disabled:opacity-50 cursor-pointer"
         aria-label={isLiked ? "좋아요 취소" : "좋아요"}
       >
         <svg

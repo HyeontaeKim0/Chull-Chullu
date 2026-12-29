@@ -20,12 +20,12 @@ export default function ErrorScreen({
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-24 text-center">
       {code && (
-        <p className="font-title text-6xl leading-none text-[#c9ced6]">{code}</p>
+        <p className="font-title text-6xl leading-none text-hint">{code}</p>
       )}
       <h1 className="mt-3 font-title text-xl font-normal text-text-signature">
         {title}
       </h1>
-      <p className="text-sm break-keep text-[#6b7684]">{message}</p>
+      <p className="text-sm break-keep text-caption">{message}</p>
       <div className="mt-5 flex w-full flex-col items-center gap-2">
         {onRetry && (
           <button
@@ -40,7 +40,7 @@ export default function ErrorScreen({
           href="/home"
           className={`${button} ${
             onRetry
-              ? "border border-[#e1e4e9] bg-white text-text-signature"
+              ? "border border-edge bg-white text-text-signature"
               : "bg-signature text-white"
           }`}
         >

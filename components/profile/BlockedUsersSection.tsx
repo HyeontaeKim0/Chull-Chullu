@@ -31,25 +31,25 @@ export default function BlockedUsersSection({
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-[#e5e5e5] bg-white px-6 py-5">
-      <h2 className="text-sm font-semibold text-[#737373]">차단한 사용자</h2>
+    <section className="flex flex-col gap-3 rounded-2xl bg-white px-6 py-5">
+      <h2 className="text-sm font-semibold text-caption">차단한 사용자</h2>
       {blocks.length === 0 ? (
-        <p className="text-sm text-[#737373]">차단한 사용자가 없어요.</p>
+        <p className="text-sm text-caption">차단한 사용자가 없어요.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-[#e5e5e5]">
+        <ul className="flex flex-col divide-y divide-line">
           {blocks.map((block) => (
             <li
               key={block.id}
               className="flex items-center justify-between gap-3 py-2.5"
             >
-              <span className="min-w-0 truncate text-sm font-semibold text-[#333333]">
+              <span className="min-w-0 truncate text-sm font-semibold text-body">
                 {block.displayName}
               </span>
               <button
                 type="button"
                 onClick={() => handleUnblock(block.id)}
                 disabled={pendingId === block.id}
-                className="shrink-0 rounded-lg border border-[#d4d4d4] px-3 py-1 text-xs font-semibold hover:bg-[#f5f5f5] disabled:opacity-40"
+                className="shrink-0 rounded-lg border border-edge px-3 py-1 text-xs font-semibold hover:bg-[#f5f5f5] disabled:opacity-40"
               >
                 {pendingId === block.id ? "해제 중..." : "차단 해제"}
               </button>

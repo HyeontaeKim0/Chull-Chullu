@@ -44,7 +44,7 @@ export default function BoardSideFilters({
           className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
             !activeCategory
               ? "bg-signature text-white border-signature"
-              : "bg-white text-[#555555] border-[#e5e5e5]"
+              : "bg-white text-body border-line"
           }`}
         >
           전체
@@ -58,7 +58,7 @@ export default function BoardSideFilters({
               className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 isActive
                   ? "bg-signature text-white border-signature"
-                  : "bg-white text-[#555555] border-[#e5e5e5]"
+                  : "bg-white text-body border-line"
               }`}
             >
               {BOARD_FILTER_LABELS[category] ?? category}
@@ -74,7 +74,7 @@ export default function BoardSideFilters({
     <div>
       {/* 카테고리 필터 */}
       <div className="flex flex-col gap-2 mt-5 rounded-lg p-4">
-        <span className="text-sm text-[#333333] font-bold">카테고리</span>
+        <span className="text-sm text-body font-bold">카테고리</span>
         {Object.entries(categories).map(([category, count]) => {
           const isActive = activeCategory === category;
           return (
@@ -82,21 +82,21 @@ export default function BoardSideFilters({
               key={category}
               className={`flex justify-between px-2 mt-2 cursor-pointer rounded-lg py-1 transition-colors ${
                 isActive
-                  ? "bg-[#f1f2f4] text-[#191f28]"
+                  ? "bg-[#f1f2f4] text-ink"
                   : "hover:bg-neutral-100"
               }`}
               onClick={() => handleCategoryClick(category)}
             >
               {isActive ? (
-                <div className="text-sm font-bold text-[#191f28]">
+                <div className="text-sm font-bold text-ink">
                   한번 더 누르면 전체 !!
                 </div>
               ) : (
                 <>
-                  <div className="text-sm font-bold text-[#333333]">
+                  <div className="text-sm font-bold text-body">
                     {BOARD_FILTER_LABELS[category] ?? category}
                   </div>
-                  <div className="text-sm text-[#333333]">{count}</div>
+                  <div className="text-sm text-body">{count}</div>
                 </>
               )}
             </div>
@@ -106,12 +106,12 @@ export default function BoardSideFilters({
 
       {/* 인기 태그 */}
       {popularTags.length > 0 && (
-        <div className="flex flex-col gap-2 mt-10 bg-[#f5f5f5] rounded-lg p-4 border border-[#e5e5e5]">
-          <span className="text-sm text-[#333333] font-bold">인기 태그</span>
+        <div className="flex flex-col gap-2 mt-10 bg-[#f5f5f5] rounded-lg p-4 border border-line">
+          <span className="text-sm text-body font-bold">인기 태그</span>
           <div className="flex flex-wrap gap-2 mt-2">
             {popularTags.map((tag) => (
               <div key={tag} className="flex gap-2 items-center">
-                <div className="text-sm font-bold text-[#333333] bg-[#ffffff] rounded-sm px-2 py-1 whitespace-nowrap">
+                <div className="text-sm font-bold text-body bg-[#ffffff] rounded-sm px-2 py-1 whitespace-nowrap">
                   #{tag}
                 </div>
               </div>

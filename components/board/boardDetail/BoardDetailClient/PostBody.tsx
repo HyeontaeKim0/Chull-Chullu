@@ -21,7 +21,7 @@ export default function PostBody({
           maxLength={3000}
           rows={14}
           placeholder="내용을 입력해주세요"
-          className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
+          className="w-full border border-line rounded-lg px-4 py-3 text-sm text-ink placeholder-hint focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
         />
       </div>
     );
@@ -29,7 +29,7 @@ export default function PostBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="text-sm text-[#111111] leading-7 whitespace-pre-wrap">
+      <div className="text-sm text-ink leading-7 whitespace-pre-wrap">
         {post.content}
       </div>
       <PostImageGallery images={post.images ?? []} />

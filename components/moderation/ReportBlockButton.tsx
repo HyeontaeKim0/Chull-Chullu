@@ -85,7 +85,7 @@ export default function ReportBlockButton({
       <button
         type="button"
         onClick={open}
-        className={`text-xs text-[#737373] hover:text-red-500 transition-colors cursor-pointer ${className}`}
+        className={`text-xs text-caption hover:text-red-500 transition-colors cursor-pointer ${className}`}
       >
         신고·차단
       </button>
@@ -98,33 +98,33 @@ export default function ReportBlockButton({
               <Modal.Header className="flex justify-end">
                 <Modal.CloseTrigger
                   isDisabled={isPending}
-                  className="text-[#737373] hover:text-[#111111] transition-colors text-xl disabled:opacity-40"
+                  className="text-caption hover:text-ink transition-colors text-xl disabled:opacity-40"
                 />
               </Modal.Header>
               <Modal.Body className="flex flex-col gap-4 pb-2">
                 {step === "menu" && (
                   <>
-                    <Modal.Heading className="text-center text-lg font-bold text-[#111111]">
+                    <Modal.Heading className="text-center text-lg font-bold text-ink">
                       이 {postId ? "글" : "댓글"}을 어떻게 할까요?
                     </Modal.Heading>
                     <div className="flex flex-col gap-2">
                       <button
                         type="button"
                         onClick={() => setStep("report")}
-                        className="rounded-lg border border-[#e5e5e5] px-4 py-3 text-left text-sm font-semibold hover:bg-[#f5f5f5]"
+                        className="rounded-lg border border-line px-4 py-3 text-left text-sm font-semibold hover:bg-[#f5f5f5]"
                       >
                         신고하기
-                        <span className="block text-xs font-normal text-[#737373]">
+                        <span className="block text-xs font-normal text-caption">
                           운영자가 확인하고 이용약관에 어긋나면 삭제해요.
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setStep("block")}
-                        className="rounded-lg border border-[#e5e5e5] px-4 py-3 text-left text-sm font-semibold hover:bg-[#f5f5f5]"
+                        className="rounded-lg border border-line px-4 py-3 text-left text-sm font-semibold hover:bg-[#f5f5f5]"
                       >
                         이 사용자 차단하기
-                        <span className="block text-xs font-normal text-[#737373]">
+                        <span className="block text-xs font-normal text-caption">
                           이 사용자의 글과 댓글이 더 이상 보이지 않아요.
                         </span>
                       </button>
@@ -134,7 +134,7 @@ export default function ReportBlockButton({
 
                 {step === "report" && (
                   <>
-                    <Modal.Heading className="text-center text-lg font-bold text-[#111111]">
+                    <Modal.Heading className="text-center text-lg font-bold text-ink">
                       신고 사유를 골라 주세요
                     </Modal.Heading>
                     <div role="radiogroup" className="flex flex-col gap-1.5">
@@ -142,7 +142,7 @@ export default function ReportBlockButton({
                         (key) => (
                           <label
                             key={key}
-                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e5e5] px-3 py-2.5 text-sm has-[:checked]:border-signature has-[:checked]:bg-signature/10"
+                            className="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm has-[:checked]:border-signature has-[:checked]:bg-signature/10"
                           >
                             <input
                               type="radio"
@@ -162,17 +162,17 @@ export default function ReportBlockButton({
                       maxLength={REPORT_DETAIL_MAX}
                       rows={3}
                       placeholder="자세한 내용이 있다면 적어 주세요 (선택)"
-                      className="w-full resize-none rounded-lg border border-[#d4d4d4] px-3 py-2.5 text-sm focus:outline-none focus:border-signature"
+                      className="w-full resize-none rounded-lg border border-edge px-3 py-2.5 text-sm focus:outline-none focus:border-signature"
                     />
                   </>
                 )}
 
                 {step === "block" && (
                   <>
-                    <Modal.Heading className="text-center text-lg font-bold text-[#111111]">
+                    <Modal.Heading className="text-center text-lg font-bold text-ink">
                       이 사용자를 차단할까요?
                     </Modal.Heading>
-                    <p className="text-sm text-[#525252]">
+                    <p className="text-sm text-body">
                       이 사용자의 글, 댓글, 알림이 보이지 않아요. 상대에게는
                       알려지지 않고, 마이페이지의 “차단한 사용자”에서 언제든
                       해제할 수 있어요.
@@ -182,10 +182,10 @@ export default function ReportBlockButton({
 
                 {step === "reported" && (
                   <>
-                    <Modal.Heading className="text-center text-lg font-bold text-[#111111]">
+                    <Modal.Heading className="text-center text-lg font-bold text-ink">
                       신고가 접수됐어요
                     </Modal.Heading>
-                    <p className="text-sm text-[#525252]">
+                    <p className="text-sm text-body">
                       확인한 뒤 이용약관에 어긋나면 삭제할게요. 이 사용자의
                       글이 더 보이지 않게 하려면 차단할 수 있어요.
                     </p>
@@ -193,7 +193,7 @@ export default function ReportBlockButton({
                 )}
 
                 {step === "blocked" && (
-                  <Modal.Heading className="text-center text-lg font-bold text-[#111111]">
+                  <Modal.Heading className="text-center text-lg font-bold text-ink">
                     차단했어요
                   </Modal.Heading>
                 )}
@@ -212,7 +212,7 @@ export default function ReportBlockButton({
                       type="button"
                       onClick={() => setStep("menu")}
                       disabled={isPending}
-                      className="flex-1 rounded-lg border border-[#e5e5e5] px-4 py-2.5 text-sm font-semibold text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-40"
+                      className="flex-1 rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-body hover:bg-[#f5f5f5] disabled:opacity-40"
                     >
                       이전
                     </button>
@@ -234,7 +234,7 @@ export default function ReportBlockButton({
                       type="button"
                       onClick={() => setStep("menu")}
                       disabled={isPending}
-                      className="flex-1 rounded-lg border border-[#e5e5e5] px-4 py-2.5 text-sm font-semibold text-[#555555] hover:bg-[#f5f5f5] disabled:opacity-40"
+                      className="flex-1 rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-body hover:bg-[#f5f5f5] disabled:opacity-40"
                     >
                       이전
                     </button>
@@ -253,7 +253,7 @@ export default function ReportBlockButton({
                     <button
                       type="button"
                       onClick={modal.close}
-                      className="flex-1 rounded-lg border border-[#e5e5e5] px-4 py-2.5 text-sm font-semibold text-[#555555] hover:bg-[#f5f5f5]"
+                      className="flex-1 rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-body hover:bg-[#f5f5f5]"
                     >
                       닫기
                     </button>

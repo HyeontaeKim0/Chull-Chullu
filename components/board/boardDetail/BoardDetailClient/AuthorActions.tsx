@@ -16,7 +16,7 @@ export default function AuthorActions({
         <>
           <button
             onClick={editor.cancel}
-            className="px-4 py-1.5 rounded-lg text-sm font-semibold border border-[#e5e5e5] text-[#555555] hover:bg-[#f5f5f5] transition-colors"
+            className="px-4 py-1.5 rounded-lg text-sm font-semibold border border-line text-body hover:bg-[#f5f5f5] transition-colors"
           >
             취소
           </button>
@@ -32,7 +32,7 @@ export default function AuthorActions({
         <>
           <button
             onClick={editor.startEdit}
-            className="px-4 py-1.5 rounded-lg text-sm font-semibold border border-[#e5e5e5] text-[#555555] hover:bg-[#f5f5f5] transition-colors"
+            className="px-4 py-1.5 rounded-lg text-sm font-semibold border border-line text-body hover:bg-[#f5f5f5] transition-colors"
           >
             수정
           </button>

@@ -37,7 +37,7 @@ export default function StadiumFilter() {
 
   const chip = (active: boolean) =>
     `shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-      active ? "bg-[#191f28] text-white" : "bg-[#e8eaee] text-[#4e5968]"
+      active ? "bg-[#191f28] text-white" : "bg-[#e8eaee] text-body"
     }`;
 
   return (

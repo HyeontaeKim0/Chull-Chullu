@@ -64,10 +64,10 @@ function CreateBoardForm() {
     <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col w-full max-w-3xl mx-auto px-4 py-5 md:px-8 md:py-10 gap-6">
         {/* 카드 영역 */}
-        <div className="flex flex-col gap-5 bg-white rounded-lg shadow-sm border border-neutral-200 px-4 py-5 md:px-8 md:py-8">
+        <div className="flex flex-col gap-5 bg-white rounded-2xl px-4 py-5 md:px-8 md:py-8">
           {/* 카테고리 */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-[#333333]">
+            <label className="text-sm font-bold text-body">
               카테고리 <span className="text-red-400">*</span>
             </label>
             <div className="flex flex-wrap gap-2">
@@ -78,10 +78,10 @@ function CreateBoardForm() {
                     key={key}
                     type="button"
                     onClick={() => setCategory(key)}
-                    className={`px-4 py-1.5 rounded-sm text-sm font-semibold border transition-colors ${
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
                       category === key
                         ? "bg-signature text-white border-signature"
-                        : "bg-white text-[#555555] border-[#e5e5e5] hover:border-signature hover:text-signature"
+                        : "bg-white text-body border-line hover:border-signature hover:text-signature"
                     }`}
                   >
                     {label}
@@ -98,7 +98,7 @@ function CreateBoardForm() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="flex-1 md:flex-none px-6 py-3 rounded-lg text-sm font-semibold text-[#555555] border border-[#e5e5e5] hover:bg-[#f5f5f5] transition-colors"
+            className="flex-1 md:flex-none px-6 py-3 rounded-2xl text-sm font-semibold text-body border border-line hover:bg-[#f5f5f5] transition-colors"
           >
             취소
           </button>
@@ -106,7 +106,7 @@ function CreateBoardForm() {
             type="button"
             onClick={handleSubmit}
             disabled={!isValid}
-            className={`flex-1 md:flex-none px-6 py-3 rounded-lg text-sm font-semibold transition-colors ${
+            className={`flex-1 md:flex-none px-6 py-3 rounded-2xl text-sm font-semibold transition-colors ${
               isValid
                 ? "bg-signature text-white hover:brightness-90"
                 : "bg-[#a3a3a3] text-white cursor-not-allowed"

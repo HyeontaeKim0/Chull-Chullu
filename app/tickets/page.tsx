@@ -68,7 +68,7 @@ export default async function TicketsPage({
             initialGameId={game}
           />
         ) : (
-          <p className="text-center text-sm text-[#737373]">
+          <p className="text-center text-sm text-caption">
             <Link href="/team" className="font-bold underline">
               응원팀을 고르면
             </Link>{" "}

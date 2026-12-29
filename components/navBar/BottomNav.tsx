@@ -23,7 +23,7 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#e5e5e5] pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-line pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden">
         <div className="flex items-center justify-around h-16">
           {navItems.map((item) => {
             const isActive = isNavActive(item.href, pathname);
@@ -41,9 +41,9 @@ export default function BottomNav() {
                   className={navItemClassName}
                 >
                   <span {...tapProps(item.href)}>
-                    <Icon className="text-[#737373] group-active:text-signature" />
+                    <Icon className="text-caption group-active:text-signature" />
                   </span>
-                  <span className="text-[10px] font-semibold text-[#737373] group-active:text-signature">
+                  <span className="text-[10px] font-semibold text-caption group-active:text-signature">
                     {item.label}
                   </span>
                 </button>
@@ -62,7 +62,7 @@ export default function BottomNav() {
                     className={
                       isActive
                         ? "text-signature"
-                        : "text-[#737373] group-active:text-signature"
+                        : "text-caption group-active:text-signature"
                     }
                   />
                 </span>
@@ -70,7 +70,7 @@ export default function BottomNav() {
                   className={`text-[10px] font-semibold ${
                     isActive
                       ? "text-signature"
-                      : "text-[#737373] group-active:text-signature"
+                      : "text-caption group-active:text-signature"
                   }`}
                 >
                   {item.label}

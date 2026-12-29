@@ -3,7 +3,7 @@ import StandingsCredit from "@/components/common/StandingsCredit";
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-auto flex flex-col items-center gap-1 px-4 py-6 text-xs text-[#737373]">
+    <footer className="mt-auto flex flex-col items-center gap-1 px-4 py-6 text-xs text-caption">
       <nav className="flex items-center gap-3">
         <Link href="/terms" className="underline">
           이용약관

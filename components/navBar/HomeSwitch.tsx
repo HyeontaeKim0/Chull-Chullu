@@ -29,7 +29,7 @@ export default function HomeSwitch({
             className={`flex-1 rounded-full py-1 text-center text-[13px] font-semibold transition-colors ${
               active
                 ? "bg-white text-signature shadow-sm"
-                : "text-[#6b7684] hover:text-[#191f28]"
+                : "text-caption hover:text-ink"
             }`}
           >
             {tab.label}

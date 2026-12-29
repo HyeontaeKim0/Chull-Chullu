@@ -20,7 +20,7 @@ export default function StandingsTable({
   const leader = rows[0];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#e8eaee] bg-white">
+    <div className="overflow-hidden rounded-2xl bg-white">
       <table className="w-full table-fixed text-sm">
         {/* 숫자 열은 폭을 고정하고 머리글과 값을 모두 가운데 정렬한다. */}
         <colgroup>
@@ -33,7 +33,7 @@ export default function StandingsTable({
           <col className="w-14 max-[374px]:w-12" />
         </colgroup>
         <thead>
-          <tr className="border-b border-[#e8eaee] text-xs text-[#6b7684]">
+          <tr className="border-b border-line text-xs text-caption">
             <th className="py-2.5 pl-3 text-left font-medium"></th>
             <th className="py-2.5 pl-1 text-left font-medium"></th>
             <th className="py-2.5 text-center font-medium">승</th>
@@ -56,7 +56,7 @@ export default function StandingsTable({
                 style={
                   mine ? { backgroundColor: `${team.color}14` } : undefined
                 }
-                className="border-b border-[#f1f2f4] last:border-b-0"
+                className="border-b border-line last:border-b-0"
               >
                 <td className="py-2.5 pl-3 font-bold tabular-nums">
                   {index + 1}
@@ -86,7 +86,7 @@ export default function StandingsTable({
                 <td className="py-2.5 text-center font-semibold tabular-nums">
                   {winRate(row).toFixed(3)}
                 </td>
-                <td className="py-2.5 text-center tabular-nums text-[#6b7684]">
+                <td className="py-2.5 text-center tabular-nums text-caption">
                   {behind === 0 ? "-" : behind.toFixed(1)}
                 </td>
               </tr>

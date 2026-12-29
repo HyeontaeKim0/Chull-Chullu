@@ -22,6 +22,14 @@
   --color-foreground: var(--foreground);
   --color-signature: var(--brand);
   --color-text-signature: #191f28;
+
+  /* 글자는 네 단계, 선은 두 가지만 쓴다. 카드는 테두리 없이 rounded-2xl bg-white. */
+  --color-ink: #191f28; /* 제목·본문 */
+  --color-body: #4e5968; /* 덜 중요한 본문, 버튼 글자 */
+  --color-caption: #6b7684; /* 설명·시간·이름표 */
+  --color-hint: #b0b8c1; /* 없는 날, 자리 표시 */
+  --color-line: #e5e8eb; /* 나누는 선 */
+  --color-edge: #d1d6db; /* 버튼·입력칸 테두리 */
   --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont,
     "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
   --font-title: var(--font-heading), var(--font-sans);

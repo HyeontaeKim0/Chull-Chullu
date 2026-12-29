@@ -19,7 +19,7 @@ export default function PlaceTabs({
       className={`flex-1 rounded-full py-1.5 text-center text-[13px] font-semibold transition-colors ${
         tab === value
           ? "bg-white text-signature shadow-sm"
-          : "text-[#6b7684] hover:text-[#191f28]"
+          : "text-caption hover:text-ink"
       }`}
     >
       {label}

@@ -19,7 +19,7 @@ export default function PostImageGallery({ images }: PostImageGalleryProps) {
       {images.map((image, index) => (
         <div
           key={image}
-          className="overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#f5f5f5]"
+          className="overflow-hidden rounded-lg border border-line bg-[#f5f5f5]"
         >
           {/* width/height는 비율 힌트일 뿐이고 실제 크기는 CSS로 원본 비율을 따른다. */}
           <Image

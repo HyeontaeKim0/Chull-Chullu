@@ -17,7 +17,7 @@ export default function PostFormFields({
     <>
       {/* 제목 */}
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-bold text-[#333333]">
+        <label className="text-sm font-bold text-body">
           제목 <span className="text-red-400">*</span>
         </label>
         <input
@@ -26,9 +26,9 @@ export default function PostFormFields({
           onChange={(e) => draft.setTitle(e.target.value)}
           placeholder={titlePlaceholder}
           maxLength={100}
-          className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors"
+          className="w-full border border-line rounded-lg px-4 py-3 text-sm text-ink placeholder-hint focus:outline-none focus:border-signature transition-colors"
         />
-        <div className="text-right text-xs text-[#737373]">
+        <div className="text-right text-xs text-caption">
           {title.length}/100
         </div>
       </div>
@@ -38,7 +38,7 @@ export default function PostFormFields({
 
       {/* 본문 */}
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-bold text-[#333333]">
+        <label className="text-sm font-bold text-body">
           내용 <span className="text-red-400">*</span>
         </label>
         <textarea
@@ -47,32 +47,32 @@ export default function PostFormFields({
           placeholder={contentPlaceholder}
           maxLength={3000}
           rows={12}
-          className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
+          className="w-full border border-line rounded-lg px-4 py-3 text-sm text-ink placeholder-hint focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
         />
-        <div className="text-right text-xs text-[#737373]">
+        <div className="text-right text-xs text-caption">
           {content.length}/3000
         </div>
       </div>
 
       {/* 태그 */}
       <div className="flex flex-col gap-2">
-        <label className="text-sm font-bold text-[#333333]">
+        <label className="text-sm font-bold text-body">
           태그{" "}
-          <span className="text-xs text-[#737373] font-normal">
+          <span className="text-xs text-caption font-normal">
             (최대 5개, Enter 또는 쉼표로 추가)
           </span>
         </label>
-        <div className="flex flex-wrap items-center gap-2 border border-[#e5e5e5] rounded-lg px-4 py-3 min-h-[48px] focus-within:border-signature transition-colors">
+        <div className="flex flex-wrap items-center gap-2 border border-line rounded-lg px-4 py-3 min-h-[48px] focus-within:border-signature transition-colors">
           {tags.map((tag) => (
             <span
               key={tag}
-              className="flex items-center gap-1 text-xs text-[#333333] bg-[#f5f5f5] rounded-sm px-3 py-1"
+              className="flex items-center gap-1 text-xs text-body bg-[#f5f5f5] rounded-sm px-3 py-1"
             >
               #{tag}
               <button
                 type="button"
                 onClick={() => draft.removeTag(tag)}
-                className="ml-1 text-[#333333] hover:text-red-400 transition-colors text-xs leading-none"
+                className="ml-1 text-body hover:text-red-400 transition-colors text-xs leading-none"
                 aria-label={`${tag} 태그 삭제`}
               >
                 ×
@@ -86,7 +86,7 @@ export default function PostFormFields({
               onChange={(e) => draft.setTagInput(e.target.value)}
               onKeyDown={draft.onTagKeyDown}
               placeholder={tags.length === 0 ? "#태그 입력" : ""}
-              className="flex-1 min-w-[100px] text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none bg-transparent"
+              className="flex-1 min-w-[100px] text-sm text-ink placeholder-hint focus:outline-none bg-transparent"
             />
           )}
         </div>

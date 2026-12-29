@@ -19,8 +19,8 @@ export default function Info({ userId, email, role, team }: ProfileInfoProps) {
     : getDisplayName({ userId, role, team });
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg bg-white border border-neutral-200 shadow-sm px-6 py-6 w-full">
-      <h2 className="text-sm font-semibold text-[#737373]">내 정보</h2>
+    <section className="flex flex-col gap-4 rounded-2xl bg-white px-6 py-6 w-full">
+      <h2 className="text-sm font-semibold text-caption">내 정보</h2>
       <div className="flex items-center gap-4">
         <ProfileAvatar
           team={team}
@@ -28,13 +28,13 @@ export default function Info({ userId, email, role, team }: ProfileInfoProps) {
           isOperator={isOperator}
         />
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="text-lg font-bold text-[#111111]">
+          <span className="text-lg font-bold text-ink">
             {displayName}
           </span>
-          <span className="text-sm text-[#737373] truncate">
+          <span className="text-sm text-caption truncate">
             {email ?? "이메일 정보 없음"}
           </span>
-          <span className="text-sm text-[#333333]">
+          <span className="text-sm text-body">
             응원팀 : {findTeam(team)?.name ?? "미선택"} ·{" "}
             <Link href="/team?next=/profile" className="underline">
               {team ? "변경" : "선택"}

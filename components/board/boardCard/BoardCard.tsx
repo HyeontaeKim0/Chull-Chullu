@@ -8,17 +8,17 @@ export type { BoardPost };
 
 export default function BoardCard({ post }: { post: BoardPost }) {
   return (
-    <div className="flex flex-col w-full rounded-lg bg-white overflow-hidden border border-[#e5e5e5] px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer hover:border-signature transition-colors">
+    <div className="flex flex-col w-full rounded-2xl bg-white overflow-hidden border border-transparent px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer hover:border-signature transition-colors">
       {/* 상단: 카테고리 + 제목 (사진이 있으면 오른쪽에 대표 사진) */}
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-[11px] font-medium text-[#6b7684] bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
+          <span className="text-[11px] font-medium text-caption bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
             {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
           </span>
-          <h3 className="text-base font-bold text-[#111111] leading-snug line-clamp-1">
+          <h3 className="text-base font-bold text-ink leading-snug line-clamp-1">
             {post.title}
           </h3>
-          <p className="text-sm text-[#737373] leading-relaxed line-clamp-2">
+          <p className="text-sm text-caption leading-relaxed line-clamp-2">
             {post.content}
           </p>
         </div>
@@ -46,7 +46,7 @@ export default function BoardCard({ post }: { post: BoardPost }) {
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="text-xs text-[#333333] bg-[#f5f5f5] rounded-sm px-2 py-0.5"
+              className="text-xs text-body bg-[#f5f5f5] rounded-sm px-2 py-0.5"
             >
               #{tag}
             </span>
@@ -55,9 +55,9 @@ export default function BoardCard({ post }: { post: BoardPost }) {
       )}
 
       {/* 하단: 작성자 + 날짜 + 조회/댓글 */}
-      <div className="flex items-center justify-between text-xs text-[#737373] pt-1">
+      <div className="flex items-center justify-between text-xs text-caption pt-1">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-[#555555]">
+          <span className="font-semibold text-body">
             {post.author.displayName}
           </span>
           <span>·</span>

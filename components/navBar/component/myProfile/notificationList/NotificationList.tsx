@@ -28,8 +28,8 @@ function NotificationListItem({
         onClick={onClick}
         className={`group relative w-full text-left rounded-xl border px-3.5 py-3 transition-colors hover:bg-[#f5f5f5] ${
           isUnread
-            ? "border-[#e5e5e5] bg-[#fafafa] shadow-sm"
-            : "border-[#e5e5e5] bg-white"
+            ? "border-line bg-[#fafafa] shadow-sm"
+            : "border-line bg-white"
         }`}
       >
         {isUnread && (
@@ -43,8 +43,8 @@ function NotificationListItem({
           <div
             className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${
               isUnread
-                ? "bg-[#f5f5f5] text-[#444444]"
-                : "bg-[#f5f5f5] text-[#737373]"
+                ? "bg-[#f5f5f5] text-body"
+                : "bg-[#f5f5f5] text-caption"
             }`}
           >
             <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -53,7 +53,7 @@ function NotificationListItem({
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="mt-1.5 text-xs leading-relaxed text-[#555555]">
+                <p className="mt-1.5 text-xs leading-relaxed text-body">
                   {isReply
                     ? "내 댓글에 답글을 남겼어요"
                     : "내 게시글에 댓글을 남겼어요"}
@@ -68,17 +68,17 @@ function NotificationListItem({
               )}
             </div>
 
-            <p className="mt-2 text-xs font-semibold text-[#111111] line-clamp-1">
+            <p className="mt-2 text-xs font-semibold text-ink line-clamp-1">
               {notification.postTitle}
             </p>
 
             {notification.commentPreview && (
-              <p className="mt-1.5 border-l-2 border-[#e5e5e5] pl-2 text-[11px] leading-relaxed text-[#737373] line-clamp-2">
+              <p className="mt-1.5 border-l-2 border-line pl-2 text-[11px] leading-relaxed text-caption line-clamp-2">
                 {notification.commentPreview}
               </p>
             )}
 
-            <p className="mt-2 text-[10px] text-[#737373]">
+            <p className="mt-2 text-[10px] text-caption">
               {formatRelativeTime(notification.createdAt)}
             </p>
           </div>

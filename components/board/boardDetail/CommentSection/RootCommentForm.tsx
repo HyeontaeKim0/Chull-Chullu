@@ -45,8 +45,8 @@ export default function RootCommentForm({
 
   if (!(currentUserId && hasTeam)) {
     return (
-      <div className="flex flex-col items-center gap-3 py-5 bg-[#fafafa] rounded-lg border border-[#e5e5e5]">
-        <p className="text-sm text-[#737373]">
+      <div className="flex flex-col items-center gap-3 py-5 bg-[#fafafa] rounded-lg border border-line">
+        <p className="text-sm text-caption">
           {currentUserId
             ? "댓글을 쓰려면 응원팀을 먼저 골라주세요."
             : "댓글을 작성하려면 로그인이 필요합니다."}
@@ -62,17 +62,17 @@ export default function RootCommentForm({
   }
 
   return (
-    <div className="flex flex-col gap-2 bg-[#fafafa] rounded-lg border border-[#e5e5e5] p-4">
+    <div className="flex flex-col gap-2 bg-[#fafafa] rounded-lg border border-line p-4">
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder="댓글을 입력해주세요..."
         rows={3}
         maxLength={500}
-        className="w-full bg-transparent text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none resize-none leading-relaxed"
+        className="w-full bg-transparent text-sm text-ink placeholder-hint focus:outline-none resize-none leading-relaxed"
       />
       <div className="flex items-center justify-between">
-        <span className="text-xs text-[#737373]">{content.length}/500</span>
+        <span className="text-xs text-caption">{content.length}/500</span>
         <button
           onClick={handleSubmit}
           disabled={!content.trim() || isSubmitting}

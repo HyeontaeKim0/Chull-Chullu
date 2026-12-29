@@ -12,7 +12,6 @@ import {
   parseYear,
   STANDING_YEARS,
 } from "@/lib/standings/standings";
-import { STANDINGS_ATTRIBUTION } from "@/lib/standings/source";
 import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
 
 export const metadata: Metadata = {
@@ -41,8 +40,8 @@ export default async function StandingsPage({
   const prev = STANDING_YEARS[index - 1];
   const next = STANDING_YEARS[index + 1];
   const arrow = "flex h-9 w-9 items-center justify-center rounded-full";
-  const arrowOn = `${arrow} text-[#191f28] hover:bg-[#e8eaee]`;
-  const arrowOff = `${arrow} text-[#c9cdd3]`;
+  const arrowOn = `${arrow} text-ink hover:bg-[#e8eaee]`;
+  const arrowOff = `${arrow} text-hint`;
 
   return (
     <div className="flex flex-1 font-sans w-full">
@@ -85,36 +84,28 @@ export default async function StandingsPage({
 
         {result.status === "ok" ? (
           <>
+            {result.updatedAt && (
+              <p className="text-xs text-caption">
+                {formatDate(result.updatedAt)} 기준
+              </p>
+            )}
             <StandingsTable
               rows={result.rows}
               myTeam={team?.code}
               champion={KOREAN_SERIES_CHAMPION[year]}
             />
-            <p className="text-xs text-[#6b7684]">
-              {result.updatedAt
-                ? `${formatDate(result.updatedAt)} 기준  `
-                : `${year} 정규시즌 최종  `}
-            </p>
-            {KOREAN_SERIES_CHAMPION[year] && (
-              <p className="text-xs text-[#6b7684]">
-                왕관은 {year} 한국시리즈 우승팀이에요. 순위는 정규시즌 기록
-                순서예요.
-              </p>
-            )}
           </>
         ) : result.status === "before-season" ? (
-          <div className="flex flex-col items-center gap-1 rounded-xl border border-[#e8eaee] bg-white px-4 py-14 text-center">
+          <div className="flex flex-col items-center gap-1 rounded-2xl bg-white px-4 py-14 text-center">
             <p className="text-base font-bold">아직 개막 전이에요</p>
-            <p className="text-sm text-[#6b7684]">
+            <p className="text-sm text-caption">
               {OPENING_DAY_2027}에 개막하면 순위가 표시돼요.
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-1 rounded-xl border border-[#e8eaee] bg-white px-4 py-14 text-center">
+          <div className="flex flex-col items-center gap-1 rounded-2xl bg-white px-4 py-14 text-center">
             <p className="text-base font-bold">순위를 불러오지 못했어요</p>
-            <p className="text-sm text-[#6b7684]">
-              잠시 후 다시 확인해 주세요.
-            </p>
+            <p className="text-sm text-caption">잠시 후 다시 확인해 주세요.</p>
           </div>
         )}
       </div>

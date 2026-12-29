@@ -116,7 +116,7 @@ export default async function BoardPage({
           {/* 게시글 목록 */}
           <div className="flex flex-col gap-3">
             {filteredPosts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-[#737373]">
+              <div className="flex flex-col items-center justify-center py-20 text-caption">
                 <p className="text-lg font-bold mb-1">
                   {isHot
                     ? "아직 인기 게시글이 없어요"

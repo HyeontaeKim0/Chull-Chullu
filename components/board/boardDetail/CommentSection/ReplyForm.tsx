@@ -42,7 +42,7 @@ export default function ReplyForm({
   };
 
   return (
-    <div className="mt-2 flex flex-col gap-2 bg-[#f5f5f5] rounded-lg border border-[#e5e5e5] p-3">
+    <div className="mt-2 flex flex-col gap-2 bg-[#f5f5f5] rounded-lg border border-line p-3">
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -50,14 +50,14 @@ export default function ReplyForm({
         rows={2}
         maxLength={500}
         autoFocus
-        className="w-full bg-transparent text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none resize-none leading-relaxed"
+        className="w-full bg-transparent text-sm text-ink placeholder-hint focus:outline-none resize-none leading-relaxed"
       />
       <div className="flex items-center justify-between">
-        <span className="text-xs text-[#737373]">{content.length}/500</span>
+        <span className="text-xs text-caption">{content.length}/500</span>
         <div className="flex gap-2">
           <button
             onClick={onCancel}
-            className="px-3 py-1 rounded-lg text-xs font-semibold text-[#555555] border border-[#e5e5e5] hover:bg-white transition-colors"
+            className="px-3 py-1 rounded-lg text-xs font-semibold text-body border border-line hover:bg-white transition-colors"
           >
             취소
           </button>

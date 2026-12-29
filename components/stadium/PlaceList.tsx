@@ -31,7 +31,7 @@ export default function PlaceList({
   return (
     <ul
       ref={listRef}
-      className="flex flex-col divide-y divide-[#e5e5e5] overflow-hidden rounded-xl border border-[#e5e5e5] bg-white"
+      className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl bg-white"
     >
       {places.map((place) => {
         const spot = stadiumSpot(place);
@@ -51,7 +51,7 @@ export default function PlaceList({
                 {process.env.NODE_ENV === "development" && (
                   <span className="text-[10px] text-[#d33]">ID {place.id}</span>
                 )}
-                <span className="truncate text-xs text-[#737373]">
+                <span className="truncate text-xs text-caption">
                   {place.category_name.split(" > ").slice(-1)[0]}
                   {showDistance ? ` · ${place.meters}m` : spot && ` · ${spot}`}
                 </span>
@@ -61,13 +61,13 @@ export default function PlaceList({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="shrink-0 text-xs text-[#737373] underline"
+                className="shrink-0 text-xs text-caption underline"
               >
                 상세
               </a>
             </button>
             {showDistance && selected === place.id && origin && (
-              <div className="flex items-center justify-between gap-3 bg-[#f5f5f5] px-3 pb-2.5 text-xs text-[#555555]">
+              <div className="flex items-center justify-between gap-3 bg-[#f5f5f5] px-3 pb-2.5 text-xs text-body">
                 <span>
                   구장에서 직선 {place.meters}m · 도보 약{" "}
                   {walkMinutes(place.meters)}분

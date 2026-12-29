@@ -45,7 +45,7 @@ export default async function HomePage() {
               <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal">
                 {team.name} 캘린더
               </h1>
-              <Link href="/team" className="text-sm text-[#737373] underline">
+              <Link href="/team" className="text-sm text-caption underline">
                 팀 변경
               </Link>
             </div>
