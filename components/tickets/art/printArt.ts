@@ -9,6 +9,7 @@ import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "../shared/format";
 import { stadiumArt, ticketPhoto } from "../shared/StadiumArt";
 import { doosan } from "./themes/doosan";
+import { hanwha } from "./themes/hanwha";
 import { kia } from "./themes/kia";
 import { kiwoom } from "./themes/kiwoom";
 import { kt } from "./themes/kt";
@@ -79,7 +80,7 @@ function barcode(
 }
 
 /** 전용 티켓이 있는 홈구장. 구장을 늘릴 때 themes에 파일을 만들고 여기에 더한다. */
-const THEMES = { samsung, doosan, kiwoom, kt, lotte, ssg, kia, nc, lg };
+const THEMES = { samsung, doosan, kiwoom, kt, lotte, ssg, kia, nc, lg, hanwha };
 
 export const printTheme = (home: string) =>
   Object.hasOwn(THEMES, home) ? THEMES[home as keyof typeof THEMES] : undefined;
