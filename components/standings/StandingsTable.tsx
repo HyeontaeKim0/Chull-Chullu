@@ -26,11 +26,11 @@ export default function StandingsTable({
         <colgroup>
           <col className="w-9" />
           <col />
-          <col className="w-9" />
-          <col className="w-9" />
-          <col className="w-9" />
-          <col className="w-14" />
-          <col className="w-14" />
+          <col className="w-9 max-[374px]:w-8" />
+          <col className="w-9 max-[374px]:w-8" />
+          <col className="w-9 max-[374px]:w-8" />
+          <col className="w-14 max-[374px]:w-12" />
+          <col className="w-14 max-[374px]:w-12" />
         </colgroup>
         <thead>
           <tr className="border-b border-[#e8eaee] text-xs text-[#6b7684]">
@@ -64,7 +64,8 @@ export default function StandingsTable({
                 <td className="py-2.5 pl-1">
                   <span className="flex items-center gap-1.5">
                     <TeamMark team={team.code} size={28} />
-                    <span className="whitespace-nowrap font-semibold">
+                    {/* 아주 좁은 화면에서는 원 안의 팀 이름만 남긴다. */}
+                    <span className="whitespace-nowrap font-semibold max-[359px]:sr-only">
                       {team.short}
                     </span>
                     {team.code === champion && (

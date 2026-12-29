@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StandingsCredit from "@/components/common/StandingsCredit";
 
 export default function SiteFooter() {
   return (
@@ -12,6 +13,7 @@ export default function SiteFooter() {
         </Link>
       </nav>
       <p>KBO·구단과 관계없는 팬이 만든 서비스예요.</p>
+      <StandingsCredit />
     </footer>
   );
 }

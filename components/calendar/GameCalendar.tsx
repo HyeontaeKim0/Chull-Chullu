@@ -383,20 +383,13 @@ export default function GameCalendar({
               </div>
 
               {/* 지난 경기(또는 오늘)는 직관 티켓으로 남길 수 있다. */}
-              {ticketed.has(game.id) ||
-              (!game.canceled && game.date <= today) ? (
+              {(ticketed.has(game.id) ||
+                (!game.canceled && game.date <= today)) && (
                 <Link
                   href={`/tickets?game=${encodeURIComponent(game.id)}`}
                   className="mt-4 flex h-11 items-center justify-center rounded-xl border border-[#e1e4e9] text-sm font-bold"
                 >
-                  티켓 보기
-                </Link>
-              ) : (
-                <Link
-                  href={`/tickets?game=${encodeURIComponent(game.id)}`}
-                  className="mt-4 flex h-11 items-center justify-center rounded-xl border border-[#e1e4e9] text-sm font-bold"
-                >
-                  직관 티켓 만들기
+                  {ticketed.has(game.id) ? "티켓 보기" : "직관 티켓 만들기"}
                 </Link>
               )}
 

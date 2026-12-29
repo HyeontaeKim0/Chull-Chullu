@@ -92,16 +92,8 @@ export default async function StandingsPage({
             />
             <p className="text-xs text-[#6b7684]">
               {result.updatedAt
-                ? `${formatDate(result.updatedAt)} 기준 · `
-                : `${year} 정규시즌 최종 · `}
-              <a
-                href={STANDINGS_ATTRIBUTION.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-              >
-                {STANDINGS_ATTRIBUTION.text}
-              </a>
+                ? `${formatDate(result.updatedAt)} 기준  `
+                : `${year} 정규시즌 최종  `}
             </p>
             {KOREAN_SERIES_CHAMPION[year] && (
               <p className="text-xs text-[#6b7684]">
