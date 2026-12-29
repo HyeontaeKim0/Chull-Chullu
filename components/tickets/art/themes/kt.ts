@@ -1,27 +1,29 @@
 import { Do_Hyeon } from "next/font/google";
-import {
-  EXTRA,
-  TICKET_H,
-  TICKET_SCALE,
-  TICKET_W,
-  PHOTO_LIFT,
-  type Theme,
-} from "./shared";
+import { EXTRA, TICKET_H, TICKET_W, PHOTO_LIFT, type Theme } from "./shared";
 
 // 큰 글자에만 쓰는 글꼴. 한글 조각은 쓰는 글자만 그때 받는다.
 const posterFont = Do_Hyeon({ weight: "400", preload: false });
 
-/** 사진: 위쪽을 꽉 채우고 아래 끝만 바탕에 스며들게 한다. */
-function fadedLayer(photo: HTMLImageElement) {
+/** 사진 아래 끝: 번개처럼 한 번 꺾이는 사선 */
+const EDGE = [
+  [0, 342],
+  [182, 300],
+  [164, 326],
+  [TICKET_W, 288],
+];
+
+/** 사진: 위로 올려 채우고 아래 끝을 번개 모양으로 자른다. */
+function cutPhoto(ctx: CanvasRenderingContext2D, photo: HTMLImageElement) {
   const height = 372 + EXTRA;
-  const layer = document.createElement("canvas");
-  layer.width = TICKET_W * TICKET_SCALE;
-  layer.height = height * TICKET_SCALE;
-  const ctx = layer.getContext("2d")!;
-  ctx.scale(TICKET_SCALE, TICKET_SCALE);
   const s = Math.max(TICKET_W / photo.width, height / photo.height);
   const sw = TICKET_W / s;
   const sh = height / s;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(TICKET_W, 0);
+  for (const [x, y] of [...EDGE].reverse()) ctx.lineTo(x, y);
+  ctx.clip();
   ctx.drawImage(
     photo,
     (photo.width - sw) / 2,
@@ -33,15 +35,19 @@ function fadedLayer(photo: HTMLImageElement) {
     TICKET_W,
     height,
   );
+  ctx.restore();
 
-  // 아래만 흐려 정보 상자 뒤에서 직선으로 끊기지 않게 한다.
-  ctx.globalCompositeOperation = "destination-in";
-  const fade = ctx.createLinearGradient(0, 0, 0, height);
-  fade.addColorStop(0.58, "#000");
-  fade.addColorStop((height - PHOTO_LIFT) / height, "rgba(0,0,0,0)");
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, TICKET_W, height);
-  return layer;
+  // 잘린 자리를 따라가는 흰 선과 빨간 선
+  for (const [down, thick, color] of [
+    [1, 3, "#fff"],
+    [8, 9, "#e60012"],
+  ] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = thick;
+    ctx.beginPath();
+    for (const [x, y] of EDGE) ctx.lineTo(x, y + down);
+    ctx.stroke();
+  }
 }
 
 /** 아래 가운데에 속이 빈 흰 글자, 어긋난 빨간 그림자. 길면 글자를 줄인다. */
@@ -50,15 +56,15 @@ function outlined(ctx: CanvasRenderingContext2D, value: string) {
   const family = posterFont.style.fontFamily;
   let size = 96;
   ctx.font = `${size}px ${family}`;
-  size = Math.min(size, (size * 262) / ctx.measureText(value).width);
+  size = Math.min(size, (size * 206) / ctx.measureText(value).width);
   ctx.font = `${size}px ${family}`;
   ctx.textAlign = "center";
   ctx.lineJoin = "round";
   ctx.fillStyle = "#e60012";
-  ctx.fillText(value, TICKET_W / 2 + 5, 373);
+  ctx.fillText(value, TICKET_W / 2 + 5, 377);
   ctx.lineWidth = 2;
   ctx.strokeStyle = "#fff";
-  ctx.strokeText(value, TICKET_W / 2, 368);
+  ctx.strokeText(value, TICKET_W / 2, 372);
   ctx.restore();
 }
 
@@ -67,7 +73,7 @@ export const kt: Theme = {
   nickname: "위즈",
   headline: "SUWON",
   ink: "#111113",
-  paper: "rgba(255,255,255,0.68)",
+  paper: "rgba(255,255,255,0.92)",
   accent: "#e60012",
   line: "rgba(255,255,255,0.7)",
   dots: "rgba(255,255,255,0.55)",
@@ -84,7 +90,7 @@ export const kt: Theme = {
     ctx.fillRect(0, 0, TICKET_W, TICKET_H);
 
     if (ticket.image) {
-      ctx.drawImage(fadedLayer(picture), 0, 0, TICKET_W, 372 + EXTRA);
+      cutPhoto(ctx, picture);
     } else {
       ctx.drawImage(picture, 8, 76 + EXTRA / 2, 284, (284 * 245) / 406);
     }
