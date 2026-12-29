@@ -71,7 +71,7 @@
   flex-direction: column;
   align-items: center;
   overflow: auto;
-  padding: 12px 0;
+  padding: calc(12px + env(safe-area-inset-top)) 0 12px;
   background: rgb(17 19 24 / 0.97);
 }
 .wrap {

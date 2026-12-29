@@ -106,7 +106,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
       {/* 지도·탭·층 칩이 상단바(56px) 아래에 붙어, 목록을 내려도 계속 보이고 바로 전환할 수 있다. */}
       <div
         ref={barRef}
-        className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 pb-2 pt-1 md:-mx-6 md:px-6"
+        className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 pb-2 pt-1 md:-mx-6 md:px-6"
       >
         <div className="relative">
           <div

@@ -1,5 +1,5 @@
 /** 눈송이 수. 많으면 글자를 가려 거슬린다. */
-const COUNT = 22;
+const COUNT = 28;
 
 /** 가지 여섯 개짜리 눈결정 */
 function Crystal() {
@@ -19,14 +19,14 @@ function Crystal() {
 }
 
 /**
- * 맨 위 막대 위에만 겹쳐 내리는 눈. 누르는 것은 그대로 통과한다.
+ * 상태 표시줄과 맨 위 막대에만 겹쳐 내리는 눈. 누르는 것은 그대로 통과한다.
  * 막대가 흰색이라 눈이 있는 동안에는 막대 배경을 살짝 어둡게 한다(globals.css의 data-snow).
  * 동작 줄이기를 켰으면 보이지 않는다. 자리는 번호로 정해 서버와 브라우저가 같게 그린다.
  */
 export default function Snow() {
   return (
     <>
-      {/* 아이폰 상태 표시줄을 막대 맨 위와 같은 색(#334b70 12%)으로 맞춰 경계를 없앤다. */}
+      {/* 사파리의 위쪽 영역을 막대 맨 위와 같은 색(#334b70 12%)으로 맞춘다. */}
       <meta
         name="theme-color"
         content="#e7e9ee"
@@ -35,7 +35,7 @@ export default function Snow() {
       <div
         aria-hidden
         data-snow
-        className="pointer-events-none fixed inset-x-0 top-0 z-45 h-14 overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)] motion-reduce:hidden"
+        className="pointer-events-none fixed inset-x-0 top-0 z-45 h-[calc(3.5rem+env(safe-area-inset-top))] overflow-hidden [mask-image:linear-gradient(#000_60%,transparent)] motion-reduce:hidden"
       >
         {Array.from({ length: COUNT }, (_, i) => {
           // 셋에 하나는 눈결정, 나머지는 동그란 눈

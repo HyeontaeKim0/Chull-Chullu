@@ -156,7 +156,7 @@ export default function PhotoFramer({
       aria-modal="true"
       aria-label="사진 자리 맞추기"
       onKeyDown={key}
-      className="fixed inset-0 z-70 flex flex-col items-center justify-center gap-3 overflow-auto bg-[#111318] px-4 py-4 text-white"
+      className="fixed inset-0 z-70 flex flex-col items-center justify-center gap-3 overflow-auto bg-[#111318] px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-4 text-white"
     >
       <p className="text-sm">사진을 끌어서 자리를 맞춰 주세요</p>
 
