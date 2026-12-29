@@ -23,6 +23,7 @@ import { findTeam, type TeamCode } from "@/lib/utils/teams";
 import { longDate, shortName } from "./shared/format";
 import { resizePhoto } from "./shared/resizePhoto";
 import StadiumArt, { stadiumArt, ticketPhoto } from "./shared/StadiumArt";
+import EmptyTicket from "./box/EmptyTicket";
 import RecordSummary from "./box/RecordSummary";
 import TeamFilter from "./box/TeamFilter";
 import TicketCard from "./card/TicketCard";
@@ -335,9 +336,7 @@ export default function TicketBox({
           </ul>
         </>
       ) : (
-        <p className="rounded-2xl bg-white px-4 py-10 text-center text-sm text-[#8b95a1]">
-          직관 간 경기를 티켓으로 모아 보세요.
-        </p>
+        <EmptyTicket team={team} ready={open.length > 0} />
       )}
 
       {open.length > 0 && (
