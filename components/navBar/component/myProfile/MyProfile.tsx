@@ -83,9 +83,10 @@ export default function MyProfile({ session }: { session: Session }) {
 
       <Drawer.Backdrop>
         <Drawer.Content placement="right">
-          <Drawer.Dialog className="flex flex-col h-full">
+          {/* 홈 화면 앱은 상태바 뒤까지 화면이라, 위아래 여백에 안전 영역을 더한다. */}
+          <Drawer.Dialog className="flex flex-col h-full pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <Drawer.Header>
-              <Drawer.CloseTrigger className="text-caption hover:text-ink transition-colors text-xl mt-3 mr-2" />
+              <Drawer.CloseTrigger className="top-[calc(1rem+env(safe-area-inset-top))] text-caption hover:text-ink transition-colors text-xl mt-3 mr-2" />
               <Drawer.Heading>
                 <div className="flex items-center gap-3 mt-3">
                   <ProfileAvatar
