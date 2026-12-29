@@ -65,8 +65,6 @@ function Field({
   onSave: (next: string) => void;
 }) {
   const props = {
-    // 저장에 실패해 값이 되돌아오면 입력칸도 다시 그린다.
-    key: value,
     defaultValue: value,
     maxLength,
     placeholder,
@@ -77,14 +75,17 @@ function Field({
     },
   };
 
+  // key={value}: 저장에 실패해 값이 되돌아오면 입력칸도 다시 그린다.
   return rows ? (
     <textarea
+      key={value}
       {...props}
       rows={rows}
       className={`${fieldClassName} resize-none leading-6`}
     />
   ) : (
     <input
+      key={value}
       {...props}
       onKeyDown={(e) => {
         if (e.key === "Enter") e.currentTarget.blur();

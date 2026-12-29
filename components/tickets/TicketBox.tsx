@@ -76,7 +76,9 @@ export default function TicketBox({
     null,
   );
   const [saving, setSaving] = useState(false);
-  const [savedId, setSavedId] = useState(""); // 방금 저장을 마친 티켓
+  // 방금 끝낸 일을 잠깐 알려 준다. 같은 문구가 이어져도 다시 보이도록 객체로 둔다.
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
+  const notify = (text: string) => setNotice({ text });
 
   const current = tickets.find((t) => t.id === opened?.id);
   // 티켓을 만들 때 응원하던 팀들. 지금 응원팀을 맨 앞에 둔다.
@@ -118,12 +120,11 @@ export default function TicketBox({
     };
   }, [current]);
 
-  // "저장 완료"는 잠깐만 보여 준다.
   useEffect(() => {
-    if (!savedId) return;
-    const timer = setTimeout(() => setSavedId(""), 2000);
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 2000);
     return () => clearTimeout(timer);
-  }, [savedId]);
+  }, [notice]);
 
   // 들썩이는 모습이 보이도록 잠깐 뒤에 연다.
   const lift = (id: string) => {
@@ -171,15 +172,13 @@ export default function TicketBox({
   };
 
   const changePhoto = async (id: string, file: File) => {
-    setBusyPhoto(
-      tickets.find((t) => t.id === id)?.image
-        ? "사진 변경 중"
-        : "사진 올리는 중",
-    );
+    const had = !!tickets.find((t) => t.id === id)?.image;
+    setBusyPhoto(had ? "사진 변경 중" : "사진 올리는 중");
     const result = await uploadPhoto(id, file);
     setBusyPhoto("");
     if (result.image === undefined) return alert(result.error);
     setImage(id, result.image);
+    notify(had ? "사진 변경 완료" : "사진 넣기 완료");
     router.refresh();
   };
 
@@ -190,6 +189,7 @@ export default function TicketBox({
     setBusyPhoto("");
     if (!ok) return alert("사진을 빼지 못했어요.");
     setImage(id, "");
+    notify("사진 빼기 완료");
     router.refresh();
   };
 
@@ -264,15 +264,16 @@ export default function TicketBox({
           Object.keys(edit).map((k) => [k, before[k as keyof TicketEdit]]),
         ),
       );
-      alert("저장하지 못했어요.");
+      return alert("저장하지 못했어요.");
     }
+    notify("수정 완료");
   };
 
   const save = async (ticket: TicketData) => {
     setSaving(true);
-    setSavedId("");
+    setNotice(null);
     try {
-      if (await saveTicket(ticket)) setSavedId(ticket.id);
+      if (await saveTicket(ticket)) notify("저장 완료");
     } catch {
       alert("이미지를 만들지 못했어요.");
     }
@@ -285,6 +286,7 @@ export default function TicketBox({
     if (!ok) return alert("티켓을 지우지 못했어요.");
     setOpened(null);
     setTickets((list) => list.filter((t) => t.id !== id));
+    notify("삭제 완료");
     router.refresh();
   };
 
@@ -404,18 +406,10 @@ export default function TicketBox({
             >
               {saving ? (
                 <LoaderCircle aria-hidden className="animate-spin" />
-              ) : savedId === current.id ? (
-                <Check aria-hidden />
               ) : (
                 <Download aria-hidden />
               )}
-              <span aria-live="polite">
-                {saving
-                  ? "저장 중"
-                  : savedId === current.id
-                    ? "저장 완료"
-                    : "저장"}
-              </span>
+              {saving ? "저장 중" : "저장"}
             </button>
             <label className={styles.action}>
               {busyPhoto ? (
@@ -464,6 +458,19 @@ export default function TicketBox({
           </div>
         </div>
       )}
+
+      {/* 삭제하면 티켓 창이 닫히므로 창 밖에 둔다. 아래 버튼을 가리지 않게 위에 띄운다. */}
+      <div
+        role="status"
+        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-80 flex justify-center"
+      >
+        {notice && (
+          <p className="flex items-center gap-1.5 rounded-full bg-[#111318]/90 px-4 py-2 text-sm font-bold text-white shadow-lg">
+            <Check aria-hidden className="h-4 w-4" />
+            {notice.text}
+          </p>
+        )}
+      </div>
 
       {framing && (
         <PhotoFramer
