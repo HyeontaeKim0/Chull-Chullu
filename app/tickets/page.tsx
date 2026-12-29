@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { auth } from "@/auth";
+import GuestTickets from "@/components/tickets/box/GuestTickets";
 import TicketBox from "@/components/tickets/TicketBox";
-import { requireUser } from "@/lib/auth/requireUser";
 import { GAMES } from "@/lib/games/games";
 import { mergeResults } from "@/lib/games/merge";
 import { getStoredResults } from "@/lib/games/results";
 import { prisma } from "@/lib/prisma";
 import { getTodayKST } from "@/lib/utils/kstDate";
-import { findTeam } from "@/lib/utils/teams";
+import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
 
 export const metadata: Metadata = {
   title: "티켓 박스",
@@ -19,13 +21,27 @@ export default async function TicketsPage({
 }: {
   searchParams: Promise<{ game?: string }>;
 }) {
-  const session = await requireUser();
+  const session = await auth();
+  const userId = session?.user?.id;
+
+  // 로그인 전에는 견본만 보여 준다. 미리 고른 응원팀이 있으면 그 팀부터.
+  if (!userId) {
+    const chosen = (await cookies()).get(TEAM_COOKIE)?.value;
+    return (
+      <div className="flex flex-1 font-sans w-full">
+        <div className="flex flex-col gap-4 w-full max-w-md mx-auto px-4 py-5 md:py-10">
+          <GuestTickets team={findTeam(chosen)?.code ?? ""} />
+        </div>
+      </div>
+    );
+  }
+
   const team = findTeam(session.user.team);
   const { game } = await searchParams;
   const today = getTodayKST().toISOString().slice(0, 10);
 
   const tickets = await prisma.ticket.findMany({
-    where: { userId: session.user.id },
+    where: { userId },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     omit: { userId: true, createdAt: true },
   });

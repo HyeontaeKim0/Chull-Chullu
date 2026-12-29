@@ -28,7 +28,7 @@ export const navItems = [
     label: "티켓",
     icon: Ticket,
     filledIcon: TicketFilledIcon,
-    requiresAuth: true,
+    requiresAuth: false,
   },
   {
     href: "/stadium",
