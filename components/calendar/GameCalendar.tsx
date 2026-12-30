@@ -116,7 +116,7 @@ export default function GameCalendar({
   return (
     <div className="flex flex-col gap-3">
       {season && <Season name={season} />}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mt-3 mb-1">
         <button
           type="button"
           onClick={() => move(-1)}
@@ -161,9 +161,7 @@ export default function GameCalendar({
               className="h-24 w-24 object-contain object-bottom"
             />
             <div className="min-w-0">
-              {rest.date && (
-                <p className="text-xs text-caption">{rest.date}</p>
-              )}
+              {rest.date && <p className="text-xs text-caption">{rest.date}</p>}
               <p className="mt-1 text-base font-bold break-keep">
                 {rest.message}
               </p>
@@ -191,8 +189,7 @@ export default function GameCalendar({
             const sides = [mine, rival].map((team) => ({
               team,
               isHome: team.code === game.home,
-              score:
-                team.code === game.home ? game.homeScore : game.awayScore,
+              score: team.code === game.home ? game.homeScore : game.awayScore,
               result: getResult(game, team.code),
             }));
             const [left, right] = sides.map((side) => (
@@ -222,7 +219,7 @@ export default function GameCalendar({
                   {getStadiumLabel(game.home, game.date)}
                 </p>
 
-                <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-1">
+                <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-1">
                   {left}
                   <div className="flex min-w-24 flex-col items-center gap-1.5">
                     {game.canceled ? (
@@ -300,7 +297,7 @@ export default function GameCalendar({
 
       {/* 선 없는 월 달력. 한 시리즈는 띠 하나로 이어 그린다(홈: 흰 바탕에 테두리, 원정: 팀 색 채움 — 흰 유니폼이 홈). */}
       <div className="rounded-2xl bg-white px-1 py-2">
-        <div className="flex items-center justify-end px-4 gap-2 mt-1">
+        <div className="flex items-center justify-center px-4 gap-2 mt-3 mb-5 ">
           <div className="flex items-center gap-2">
             <div
               className="w-2 h-2 rounded-full"
@@ -418,7 +415,6 @@ export default function GameCalendar({
           </div>
         ))}
       </div>
-
     </div>
   );
 }
