@@ -15,6 +15,7 @@ import {
   useNotificationsQuery,
 } from "@/lib/queries/notifications";
 import NotificationList from "@/components/navBar/component/myProfile/notificationList/NotificationList";
+import AccountLabel from "@/components/auth/AccountLabel";
 import ProfileAvatar from "@/components/team/ProfileAvatar";
 import InstallGuide from "@/components/install/InstallGuide";
 import { useInstallPlatform } from "@/components/install/useInstall";
@@ -105,7 +106,10 @@ export default function MyProfile({ session }: { session: Session }) {
                         {displayName}
                       </span>
                       <span className="text-xs text-caption">
-                        {session.user?.email}
+                        <AccountLabel
+                          provider={session.user?.provider}
+                          email={session.user?.email}
+                        />
                       </span>
                     </div>
                   </div>

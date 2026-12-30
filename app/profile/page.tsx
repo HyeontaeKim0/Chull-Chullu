@@ -30,6 +30,7 @@ export default async function ProfilePage() {
           email={session.user?.email}
           role={session.user.role}
           team={session.user.team}
+          provider={session.user.provider}
         />
 
         <ProfileActivityTabs

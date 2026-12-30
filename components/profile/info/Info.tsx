@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AccountLabel from "@/components/auth/AccountLabel";
 import ProfileAvatar from "@/components/team/ProfileAvatar";
 import type { Role } from "@prisma/client";
 import { getDisplayName, OPERATOR_NAME } from "@/lib/utils/anonymousName";
@@ -9,9 +10,10 @@ type ProfileInfoProps = {
   email: string | null | undefined;
   role?: Role;
   team?: string | null;
+  provider?: string | null;
 };
 
-export default function Info({ userId, email, role, team }: ProfileInfoProps) {
+export default function Info({ userId, email, role, team, provider }: ProfileInfoProps) {
   // 관리자 계정은 마이페이지에서 운영자로 보인다(글을 쓸 때의 표시와는 별개).
   const isOperator = role === "ADMIN";
   const displayName = isOperator
@@ -32,7 +34,7 @@ export default function Info({ userId, email, role, team }: ProfileInfoProps) {
             {displayName}
           </span>
           <span className="text-sm text-caption truncate">
-            {email ?? "이메일 정보 없음"}
+            <AccountLabel provider={provider} email={email} />
           </span>
           <span className="text-sm text-body">
             응원팀 : {findTeam(team)?.name ?? "미선택"} ·{" "}

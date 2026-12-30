@@ -54,12 +54,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.id) {
         const row = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { team: true, role: true },
+          select: {
+            team: true,
+            role: true,
+            accounts: { select: { provider: true }, take: 1 },
+          },
         });
         // 탈퇴한 계정의 로그인 정보는 더 이상 쓰지 못하게 세션을 끝낸다.
         if (!row) return null;
         token.team = row.team ?? null;
         token.role = row.role;
+        token.provider = row.accounts[0]?.provider ?? null;
       }
       return token;
     },
@@ -67,6 +72,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.id) session.user.id = token.id;
       if (token.role) session.user.role = token.role;
       session.user.team = token.team ?? null;
+      session.user.provider = token.provider ?? null;
       return session;
     },
   },

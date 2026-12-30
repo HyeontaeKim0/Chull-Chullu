@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Modal, useOverlayState } from "@heroui/react";
 import type { UseOverlayStateReturn } from "@heroui/react";
 import { getProviders, signIn } from "next-auth/react";
+import KakaoSymbol from "@/components/auth/KakaoSymbol";
 
 export { useOverlayState };
 export type { UseOverlayStateReturn };
@@ -61,16 +62,7 @@ export default function SSOModal({ state }: SSOModalProps) {
                   onClick={() => handleSignIn("kakao")}
                   className="-mb-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#fee500] px-6 py-3 text-sm font-semibold text-[#191919] transition-colors hover:brightness-95"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden
-                    className="h-5 w-5 shrink-0"
-                  >
-                    <path
-                      d="M12 4C6.9 4 2.8 7.2 2.8 11.2c0 2.6 1.7 4.8 4.3 6.1l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.3S17.1 4 12 4Z"
-                      fill="currentColor"
-                    />
-                  </svg>
+                  <KakaoSymbol className="h-5 w-5 shrink-0" />
                   카카오로 시작하기
                 </button>
               )}
