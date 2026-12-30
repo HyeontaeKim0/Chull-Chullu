@@ -96,6 +96,7 @@ npm run lint && npm run typecheck && npm test
 | `DATABASE_URL`, `DIRECT_URL` | PostgreSQL 연결 |
 | `AUTH_SECRET`, `AUTH_URL` | Auth.js |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google 로그인 |
+| `AUTH_KAKAO_ID`, `AUTH_KAKAO_SECRET` | 카카오 로그인(선택) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | 사진 업로드 |
 | `NEXT_PUBLIC_KAKAO_MAP_KEY` | 구장 지도(없으면 지도 영역이 숨습니다) |
 | `NEXT_PUBLIC_SITE_URL` | 링크 미리보기·사이트맵의 기준 주소 |

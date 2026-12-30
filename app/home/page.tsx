@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import HomeSwitch from "@/components/navBar/HomeSwitch";
+import InstallBanner from "@/components/install/InstallBanner";
 import GameCalendar from "@/components/calendar/GameCalendar";
 import { parseSeason } from "@/components/calendar/Season";
 import TeamPicker from "@/components/team/TeamPicker";
@@ -58,6 +59,7 @@ export default async function HomePage({
             {/* <p className="rounded-sm bg-[#f5f5f5] px-3 py-2 text-sm font-semibold">
               2027 일정은 8월 29일까지(팀당 135경기)만 발표됐어요. 나머지와 경기 시간은 발표되면 올릴게요.
             </p> */}
+            <InstallBanner />
             <GameCalendar
               key={team.code}
               teamCode={team.code}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import StandingsCredit from "@/components/common/StandingsCredit";
+import InstallLink from "@/components/install/InstallLink";
 
 export default function SiteFooter() {
   return (
@@ -11,6 +12,7 @@ export default function SiteFooter() {
         <Link href="/privacy" className="font-semibold underline">
           개인정보처리방침
         </Link>
+        <InstallLink />
       </nav>
       <p>KBO·구단과 관계없는 팬이 만든 서비스예요.</p>
       <StandingsCredit />

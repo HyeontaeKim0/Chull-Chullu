@@ -1,11 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { SERVICE_NAME } from "@/lib/brand";
 import Link from "next/link";
 import { Modal, useOverlayState } from "@heroui/react";
 import type { UseOverlayStateReturn } from "@heroui/react";
-import { signIn } from "next-auth/react";
-
+import { getProviders, signIn } from "next-auth/react";
 
 export { useOverlayState };
 export type { UseOverlayStateReturn };
@@ -15,8 +15,16 @@ interface SSOModalProps {
 }
 
 export default function SSOModal({ state }: SSOModalProps) {
-  const handleGoogleSignIn = () => {
-    signIn("google", {
+  // 키가 없는 환경에서는 카카오 버튼을 보이지 않는다.
+  const [hasKakao, setHasKakao] = useState(false);
+  useEffect(() => {
+    if (state.isOpen) {
+      void getProviders().then((providers) => setHasKakao(!!providers?.kakao));
+    }
+  }, [state.isOpen]);
+
+  const handleSignIn = (provider: "google" | "kakao") => {
+    signIn(provider, {
       // 길목 페이지가 응원팀 유무를 보고 원래 화면이나 팀 선택으로 보낸다.
       callbackUrl: `/auth/after?next=${encodeURIComponent(
         window.location.pathname + window.location.search,
@@ -34,7 +42,9 @@ export default function SSOModal({ state }: SSOModalProps) {
             </Modal.Header>
 
             <Modal.Body className="flex flex-col items-center gap-6 pb-4">
-              <span className="font-title text-4xl text-signature">{SERVICE_NAME}</span>
+              <span className="font-title text-4xl text-signature">
+                {SERVICE_NAME}
+              </span>
 
               <div className="flex flex-col items-center gap-1 text-center">
                 <Modal.Heading className="text-lg font-bold text-ink">
@@ -45,9 +55,28 @@ export default function SSOModal({ state }: SSOModalProps) {
                 </p>
               </div>
 
+              {hasKakao && (
+                <button
+                  type="button"
+                  onClick={() => handleSignIn("kakao")}
+                  className="-mb-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#fee500] px-6 py-3 text-sm font-semibold text-[#191919] transition-colors hover:brightness-95"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden
+                    className="h-5 w-5 shrink-0"
+                  >
+                    <path
+                      d="M12 4C6.9 4 2.8 7.2 2.8 11.2c0 2.6 1.7 4.8 4.3 6.1l-.9 3.3c-.1.3.3.6.6.4l3.9-2.6c.4 0 .9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.3S17.1 4 12 4Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                  카카오로 시작하기
+                </button>
+              )}
               <button
                 type="button"
-                onClick={handleGoogleSignIn}
+                onClick={() => handleSignIn("google")}
                 className="flex items-center gap-2 w-full justify-center rounded-2xl bg-signature px-6 py-3 text-sm font-semibold text-white hover:brightness-90 transition-colors cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0">

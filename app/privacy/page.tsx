@@ -22,6 +22,10 @@ export default function PrivacyPage() {
               계정 식별번호. 로그인 처리를 위해 Google이 발급한 인증 토큰도
               저장합니다.
             </span>,
+            <span key="kakao">
+              <b>카카오 로그인 시:</b> 카카오 회원번호와 카카오가 발급한 인증
+              토큰. 이름, 이메일, 프로필 사진은 저장하지 않습니다.
+            </span>,
             <span key="b">
               <b>이용자가 입력하는 정보:</b> 응원팀, 작성한 글·댓글·사진·태그,
               좋아요, 신고한 내용(사유와 설명), 차단한 사용자 목록, 직관
@@ -59,7 +63,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="3. 익명 처리">
         <p>
-          다른 이용자에게는 이메일과 Google 이름이 보이지 않으며, 응원팀과 임의
+          다른 이용자에게는 이메일과 로그인 계정의 이름이 보이지 않으며, 응원팀과 임의
           번호로 만든 익명 이름만 보입니다.
         </p>
       </LegalSection>
@@ -92,6 +96,7 @@ export default function PrivacyPage() {
             "Neon, Inc. — 데이터베이스 (회원 정보, 글·댓글 등 모든 저장 정보)",
             "Cloudinary Ltd. — 업로드한 사진 저장·전송 (사진)",
             "Google LLC — 로그인 인증 (Google 계정 정보)",
+            "Kakao Corp. — 로그인 인증 (카카오 회원번호)",
             "Kakao Corp. — 지도·장소 검색. 구장 페이지를 열면 이용자의 브라우저가 카카오 서버에 직접 접속합니다.",
           ]}
         />
@@ -130,7 +135,7 @@ export default function PrivacyPage() {
           items={[
             "전송 구간 암호화(HTTPS)",
             "관리자 기능 접근 제한과 최소 인원의 접근",
-            "비밀번호는 저장하지 않으며 Google 로그인을 통해서만 인증",
+            "비밀번호는 저장하지 않으며 Google·카카오 로그인을 통해서만 인증",
             "화면에 보이는 글·댓글에는 작성자를 식별할 수 있는 값을 내려보내지 않음",
           ]}
         />
