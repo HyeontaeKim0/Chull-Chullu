@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { excludedEmails } from "@/lib/stats/exclude";
 import { todayKey } from "@/lib/stats/record";
 
 export const dynamic = "force-dynamic";
@@ -14,18 +15,25 @@ export default async function AdminStatsPage() {
     kstDay(new Date(today.getTime() - i * 86_400_000)),
   );
   const since = new Date(today.getTime() - (DAYS - 1) * 86_400_000);
-  const recent = {
-    where: { createdAt: { gte: since } },
-    select: { createdAt: true },
+  // 운영자와 테스트 계정이 만든 것, 떡밥 글은 세지 않는다.
+  const createdAt = { gte: since };
+  const select = { createdAt: true };
+  const real = {
+    role: "USER" as const,
+    NOT: { email: { in: excludedEmails() } },
   };
+  const byAuthor = { createdAt, author: real };
 
   const [visitors, views, users, posts, comments, tickets] = await Promise.all([
     prisma.dailyVisitor.findMany({ where: { date: { in: days } } }),
     prisma.dailyPageView.findMany({ where: { date: { in: days } } }),
-    prisma.user.findMany(recent),
-    prisma.boardPost.findMany(recent),
-    prisma.boardComment.findMany(recent),
-    prisma.ticket.findMany(recent),
+    prisma.user.findMany({ where: { createdAt, ...real }, select }),
+    prisma.boardPost.findMany({ where: byAuthor, select }),
+    prisma.boardComment.findMany({ where: byAuthor, select }),
+    prisma.ticket.findMany({
+      where: { createdAt, user: real },
+      select,
+    }),
   ]);
 
   const countOn = (rows: { createdAt: Date | null }[], day: string) =>
@@ -53,7 +61,7 @@ export default async function AdminStatsPage() {
       <div className="mb-6">
         <h1 className="text-xl font-bold text-neutral-800">방문·사용 통계</h1>
         <span className="text-sm text-neutral-400">
-          최근 {DAYS}일 (한국 시간) · 방문과 조회에서 운영자 계정은 빠져요
+          최근 {DAYS}일 (한국 시간) · 운영자와 테스트 계정은 빠져요
         </span>
       </div>
 

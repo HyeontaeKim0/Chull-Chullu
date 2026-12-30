@@ -101,6 +101,7 @@ npm run lint && npm run typecheck && npm test
 | `NEXT_PUBLIC_SITE_URL` | 링크 미리보기·사이트맵의 기준 주소 |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | 약관·방침에 표시할 문의 이메일 |
 | `CRON_SECRET` | 크론 인증(자동 글, 경기 결과) |
+| `STATS_EXCLUDE_EMAILS` | 방문 통계에서 뺄 테스트 계정(쉼표로 구분) |
 | `API_SPORTS_KEY` | 경기 최종 점수(API-Sports) |
 
 ## 폴더 구조
