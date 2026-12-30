@@ -27,6 +27,7 @@ import EmptyTicket from "./box/EmptyTicket";
 import RecordSummary from "./box/RecordSummary";
 import TeamFilter from "./box/TeamFilter";
 import TicketShelf from "./box/TicketShelf";
+import YearFilter from "./box/YearFilter";
 import TicketCard from "./card/TicketCard";
 import TicketForm from "./form/TicketForm";
 import styles from "./tickets.module.css";
@@ -91,7 +92,14 @@ export default function TicketBox({
   const picked = teams.filter((t) => !unchecked.includes(t));
   // 고른 팀의 티켓을 지워 남는 게 없으면 다시 전체를 보여 준다.
   const checked = picked.length > 0 ? picked : teams;
-  const shown = tickets.filter((t) => checked.includes(t.team));
+  const byTeam = tickets.filter((t) => checked.includes(t.team));
+  const years = [...new Set(byTeam.map((t) => t.date.slice(0, 4)))]
+    .sort()
+    .reverse();
+  const [picking, setYear] = useState("");
+  // 고른 해에 남는 티켓이 없으면 전체를 보여 준다.
+  const year = years.includes(picking) ? picking : "";
+  const shown = year ? byTeam.filter((t) => t.date.startsWith(year)) : byTeam;
   const toggle = (code: string) => {
     // 마지막 하나는 풀지 않는다.
     if (checked.length === 1 && checked[0] === code) return;
@@ -232,7 +240,8 @@ export default function TicketBox({
       [ticket, ...list].sort((a, b) => b.date.localeCompare(a.date)),
     );
     setWriting(false);
-    // 방금 만든 티켓의 팀은 목록에 보여야 한다.
+    // 방금 만든 티켓은 팀이나 연도를 골라 둔 상태에서도 목록에 보여야 한다.
+    setYear("");
     setUnchecked((list) => list.filter((t) => t !== team));
     setOpened({ id: ticket.id, motion: "print" });
     router.refresh();
@@ -320,6 +329,7 @@ export default function TicketBox({
           {teams.length > 1 && (
             <TeamFilter teams={teams} checked={checked} onToggle={toggle} />
           )}
+          <YearFilter years={years} value={year} onChange={setYear} />
           <RecordSummary
             count={countResults(shown)}
             // 여러 팀을 함께 볼 때는 어느 한 팀의 색을 쓰지 않는다.
