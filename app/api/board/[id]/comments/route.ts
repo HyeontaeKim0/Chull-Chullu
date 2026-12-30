@@ -11,6 +11,7 @@ import {
   MAX_COMMENT_DEPTH,
   validateBoardCommentBody,
 } from "@/lib/validation/boardComment";
+import { recordCaught } from "@/lib/stats/record";
 
 // POST /api/board/[id]/comments
 export async function POST(
@@ -97,6 +98,7 @@ export async function POST(
     return NextResponse.json(presented, { status: 201 });
   } catch (error) {
     console.error("댓글 작성 실패:", error);
+    await recordCaught(error, "/api/board/[id]/comments");
     return NextResponse.json(
       { error: "댓글 작성에 실패했습니다." },
       { status: 500 },

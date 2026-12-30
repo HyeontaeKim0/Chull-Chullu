@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { createReport } from "@/lib/services/moderationService";
 import { parseReport } from "@/lib/validation/moderation";
+import { recordCaught } from "@/lib/stats/record";
 
 // POST /api/reports — 글 또는 댓글 신고
 export async function POST(request: Request) {
@@ -24,7 +25,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/reports");
     return NextResponse.json(
       { error: "신고를 접수하지 못했어요. 잠시 후 다시 시도해 주세요." },
       { status: 500 },

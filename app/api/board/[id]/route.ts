@@ -8,6 +8,7 @@ import {
   normalizeBoardPostBody,
   validateBoardPostBody,
 } from "@/lib/validation/boardPost";
+import { recordCaught } from "@/lib/stats/record";
 
 // PATCH /api/board/[id]
 export async function PATCH(
@@ -54,7 +55,8 @@ export async function PATCH(
 
     const updated = await updateBoardPost(id, normalizeBoardPostBody(body));
     return NextResponse.json(presentBoardPost(updated, session.user.id));
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board/[id]");
     return NextResponse.json(
       { error: "게시글 수정에 실패했습니다." },
       { status: 500 },
@@ -97,7 +99,8 @@ export async function DELETE(
 
     await deletePostAndImages(id);
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board/[id]");
     return NextResponse.json(
       { error: "게시글 삭제에 실패했습니다." },
       { status: 500 },

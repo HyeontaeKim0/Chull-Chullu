@@ -4,6 +4,7 @@ import {
   ImageValidationError,
   uploadBoardImage,
 } from "@/lib/services/cloudinaryService";
+import { recordCaught } from "@/lib/stats/record";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     }
 
     console.error("이미지 업로드 실패", error);
+    await recordCaught(error, "/api/upload");
     return NextResponse.json(
       { error: "이미지 업로드에 실패했습니다." },
       { status: 500 },

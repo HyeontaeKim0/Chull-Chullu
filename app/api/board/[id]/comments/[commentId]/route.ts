@@ -6,6 +6,7 @@ import {
   updateBoardComment,
 } from "@/lib/services/boardService";
 import { validateBoardCommentBody } from "@/lib/validation/boardComment";
+import { recordCaught } from "@/lib/stats/record";
 
 // PATCH /api/board/[id]/comments/[commentId] — 내 댓글 내용 수정
 export async function PATCH(
@@ -59,7 +60,8 @@ export async function PATCH(
       );
     }
     return NextResponse.json({ content: result.content });
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board/[id]/comments/[commentId]");
     return NextResponse.json(
       { error: "댓글 수정에 실패했습니다." },
       { status: 500 },
@@ -105,7 +107,8 @@ export async function DELETE(
 
     await deleteBoardComment(commentId);
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board/[id]/comments/[commentId]");
     return NextResponse.json(
       { error: "댓글 삭제에 실패했습니다." },
       { status: 500 },

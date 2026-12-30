@@ -7,6 +7,7 @@ import { getStoredResults } from "@/lib/games/results";
 import { prisma } from "@/lib/prisma";
 import { buildTicket } from "@/lib/tickets/ticket";
 import { getTodayKST } from "@/lib/utils/kstDate";
+import { recordCaught } from "@/lib/stats/record";
 
 // POST /api/tickets — 직관 티켓 만들기
 export async function POST(request: Request) {
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
       );
     }
     console.error("티켓을 만들지 못했습니다.", error);
+    await recordCaught(error, "/api/tickets");
     return NextResponse.json(
       { error: "티켓을 만들지 못했어요. 잠시 후 다시 시도해 주세요." },
       { status: 500 },

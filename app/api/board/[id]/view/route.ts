@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { recordBoardPostView } from "@/lib/services/boardService";
 import { getOrCreateAnonymousViewerId } from "@/lib/viewTracking";
+import { recordCaught } from "@/lib/stats/record";
 
 export async function POST(
   _request: Request,
@@ -28,7 +29,8 @@ export async function POST(
     }
 
     return NextResponse.json(result);
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board/[id]/view");
     return NextResponse.json(
       { error: "조회수 업데이트에 실패했습니다." },
       { status: 500 },

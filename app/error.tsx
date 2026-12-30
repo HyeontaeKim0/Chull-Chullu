@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import ErrorScreen from "@/components/common/ErrorScreen";
+import { reportError } from "@/lib/stats/report";
 
 export default function Error({
   error,
@@ -12,6 +13,8 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    // 서버에서 난 오류(digest)는 서버가 이미 기록했다.
+    if (!error.digest) reportError(error);
   }, [error]);
 
   return (

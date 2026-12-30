@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fetchGames } from "@/lib/games/apiSports";
 import { prisma } from "@/lib/prisma";
+import { recordCaught } from "@/lib/stats/record";
 
 /**
  * Vercel Cron 전용 (vercel.json). 어제와 오늘의 KBO 결과를 저장한다.
@@ -36,6 +37,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ dates, saved: results.length });
   } catch (error) {
     console.error("경기 결과를 받지 못했습니다.", error);
+    await recordCaught(error, "/api/cron/game-results");
     return NextResponse.json(
       { error: "경기 결과를 받지 못했습니다." },
       { status: 502 },

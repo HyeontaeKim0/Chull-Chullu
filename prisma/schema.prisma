@@ -47,6 +47,8 @@ model User {
   name          String?
   email         String?   @unique
   emailVerified DateTime?
+  /// 가입한 때. 이 칸이 생기기 전에 가입한 사람은 비어 있다.
+  createdAt     DateTime? @default(now())
   image         String?
   nickname      String?
   team          String?
@@ -279,4 +281,38 @@ model Ticket {
   createdAt DateTime @default(now())
 
   @@unique([userId, gameId])
+}
+
+/// 오류 기록. 같은 오류는 한 줄에 모아 횟수만 올린다. 누구에게 났는지는 저장하지 않는다.
+model ErrorLog {
+  id          String   @id @default(cuid())
+  fingerprint String   @unique
+  /// server, client
+  source      String
+  message     String
+  stack       String   @default("")
+  /// 오류가 난 화면. 글 id 같은 값은 [id]로 바꿔 둔다.
+  path        String
+  /// iOS, Android 같은 기기 종류
+  device      String   @default("")
+  count       Int      @default(1)
+  firstSeen   DateTime @default(now())
+  lastSeen    DateTime @default(now())
+
+  @@index([lastSeen])
+}
+
+/// 날짜별 화면 조회 수 (KST)
+model DailyPageView {
+  date  String
+  path  String
+  views Int    @default(0)
+
+  @@id([date, path])
+}
+
+/// 날짜별 방문 기기 수 (KST). 기기마다 그날 처음 한 번만 센다.
+model DailyVisitor {
+  date  String @id
+  count Int    @default(0)
 }

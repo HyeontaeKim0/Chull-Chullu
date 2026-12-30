@@ -19,10 +19,10 @@ export async function getAdminOverview() {
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({
-      where: { emailVerified: { gte: todayKST } },
+      where: { createdAt: { gte: todayKST } },
     }),
     prisma.user.count({
-      where: { emailVerified: { gte: weekAgo } },
+      where: { createdAt: { gte: weekAgo } },
     }),
     prisma.boardPost.count(),
     prisma.boardPost.count({

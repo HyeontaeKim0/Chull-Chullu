@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { blockAuthorOf, listBlocks } from "@/lib/services/moderationService";
 import { parseTarget } from "@/lib/validation/moderation";
+import { recordCaught } from "@/lib/stats/record";
 
 // GET /api/blocks — 내가 차단한 사용자 목록(익명 이름만)
 export async function GET() {
@@ -33,7 +34,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/blocks");
     return NextResponse.json(
       { error: "차단하지 못했어요. 잠시 후 다시 시도해 주세요." },
       { status: 500 },

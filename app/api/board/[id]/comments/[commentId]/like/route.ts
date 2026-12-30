@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { toggleBoardCommentLike } from "@/lib/services/boardService";
+import { recordCaught } from "@/lib/stats/record";
 
 export async function POST(
   _request: Request,
@@ -37,7 +38,8 @@ export async function POST(
 
     const result = await toggleBoardCommentLike(commentId, session.user.id);
     return NextResponse.json(result);
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board/[id]/comments/[commentId]/like");
     return NextResponse.json(
       { error: "좋아요 처리에 실패했습니다." },
       { status: 500 },

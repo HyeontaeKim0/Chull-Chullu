@@ -7,6 +7,7 @@ import {
   normalizeBoardPostBody,
   validateBoardPostBody,
 } from "@/lib/validation/boardPost";
+import { recordCaught } from "@/lib/stats/record";
 
 // GET /api/board?category=free
 export async function GET(request: Request) {
@@ -24,7 +25,8 @@ export async function GET(request: Request) {
   try {
     const posts = await getBoardPosts(category, undefined, session.user.id);
     return NextResponse.json(presentBoardPosts(posts));
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board");
     return NextResponse.json(
       { error: "게시글 목록을 불러오지 못했습니다." },
       { status: 500 },
@@ -77,7 +79,8 @@ export async function POST(request: Request) {
     );
     // 생성 결과에는 authorId가 들어 있으므로 그대로 내려보내지 않는다. 화면에는 id만 필요하다.
     return NextResponse.json({ id: post.id }, { status: 201 });
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/board");
     return NextResponse.json(
       { error: "게시글 작성에 실패했습니다." },
       { status: 500 },

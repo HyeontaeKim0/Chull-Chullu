@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { deleteAccount } from "@/lib/services/accountService";
 import { TEAM_COOKIE } from "@/lib/utils/teams";
 import { deleteBoardImages } from "@/lib/services/cloudinaryService";
+import { recordCaught } from "@/lib/stats/record";
 
 // DELETE /api/account — 로그인한 본인의 계정을 탈퇴시킨다.
 export async function DELETE() {
@@ -23,7 +24,8 @@ export async function DELETE() {
   let images: string[];
   try {
     images = await deleteAccount(session.user.id);
-  } catch {
+  } catch (error) {
+    await recordCaught(error, "/api/account");
     return NextResponse.json(
       { error: "탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요." },
       { status: 500 },

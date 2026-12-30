@@ -5,6 +5,7 @@ import {
   getUnreadNotificationCount,
   markNotificationsAsRead,
 } from "@/lib/services/notificationService";
+import { recordCaught } from "@/lib/stats/record";
 
 export async function GET() {
   const session = await auth();
@@ -22,6 +23,7 @@ export async function GET() {
     return NextResponse.json({ notifications, unreadCount });
   } catch (error) {
     console.error("알림 조회 실패:", error);
+    await recordCaught(error, "/api/notifications");
     return NextResponse.json(
       { error: "알림을 불러오지 못했습니다." },
       { status: 500 },
@@ -64,6 +66,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ...result, unreadCount });
   } catch (error) {
     console.error("알림 읽음 처리 실패:", error);
+    await recordCaught(error, "/api/notifications");
     return NextResponse.json(
       { error: "알림 읽음 처리에 실패했습니다." },
       { status: 500 },
