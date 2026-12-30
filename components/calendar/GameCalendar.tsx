@@ -100,7 +100,7 @@ export default function GameCalendar({
     const yearMonth = `${year}-${String(month).padStart(2, "0")}`;
     rest = {
       message: [12, 1, 2].includes(month)
-        ? "비시즌이에요"
+        ? "야구 없는 달이에요,,"
         : yearMonth > getLastGameDate(teamCode).slice(0, 7)
           ? "아직 일정이 나오지 않았어요"
           : "등록된 경기가 없어요",
@@ -150,19 +150,11 @@ export default function GameCalendar({
           날짜마다 높이가 달라지면 누르던 달력이 움직이므로 최소 높이를 맞춘다. */}
       <div className="flex min-h-36 flex-col gap-3">
         {rest ? (
-          <div className="flex flex-1 items-center justify-center gap-5 rounded-2xl bg-white px-4 py-3">
-            <Image
-              src={restImage}
-              alt=""
-              width={300}
-              height={340}
-              unoptimized
-              loading="eager"
-              className="h-24 w-24 object-contain object-bottom"
-            />
+          <div className="flex flex-1 flex-col items-center  justify-center gap-3 rounded-2xl bg-white">
+            <TeamCharacter team={teamCode} result="패" />
             <div className="min-w-0">
               {rest.date && <p className="text-xs text-caption">{rest.date}</p>}
-              <p className="mt-1 text-base font-bold break-keep">
+              <p className=" text-base font-bold break-keep text-caption">
                 {rest.message}
               </p>
             </div>
