@@ -14,10 +14,14 @@ export default function StandingsTable({
 }: {
   rows: StandingRow[];
   myTeam?: string;
-  /** 한국시리즈 우승팀. 팀 이름 옆에 왕관을 붙인다. */
+  /** 한국시리즈 우승팀. 1위 자리에 올리고 팀 이름 옆에 왕관을 붙인다. */
   champion?: string;
 }) {
+  // 게임차는 순서를 바꾸기 전의 정규시즌 1위를 기준으로 한다.
   const leader = rows[0];
+  const ordered = [...rows].sort(
+    (a, b) => Number(b.team === champion) - Number(a.team === champion),
+  );
 
   return (
     <div className="overflow-hidden rounded-2xl bg-white">
@@ -44,7 +48,7 @@ export default function StandingsTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, index) => {
+          {ordered.map((row, index) => {
             const team = findTeam(row.team);
             if (!team) return null;
             const mine = team.code === myTeam;
