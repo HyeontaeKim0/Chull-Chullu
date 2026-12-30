@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import NavBar from "@/components/navBar/NavBar";
 import BottomNav from "@/components/navBar/BottomNav";
 import Tracker from "@/components/providers/Tracker";
+import KakaoEscape from "@/components/install/KakaoEscape";
 import { SERVICE_NAME } from "@/lib/brand";
 import SiteFooter from "@/components/common/SiteFooter";
 
@@ -103,6 +104,7 @@ export default async function RootLayout({
             <SiteFooter />
             <BottomNav />
             <Tracker />
+            <KakaoEscape />
           </QueryProvider>
         </AuthSessionProvider>
       </body>

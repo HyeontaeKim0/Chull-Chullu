@@ -20,3 +20,13 @@ export function detectPlatform(
   if (/Android/.test(userAgent)) return "android";
   return "desktop";
 }
+
+/**
+ * 카카오톡 안에서 열렸으면 같은 주소를 외부 브라우저로 여는 주소를 준다.
+ * 카카오가 문서로 보장하는 방식은 아니라서, 막히면 인앱 화면에 그대로 남는다.
+ */
+export function kakaoExternalUrl(userAgent: string, href: string) {
+  if (!/KAKAOTALK/i.test(userAgent)) return null;
+  if (!/iPhone|iPad|iPod|Android/.test(userAgent)) return null;
+  return `kakaotalk://web/openExternal?url=${encodeURIComponent(href)}`;
+}
