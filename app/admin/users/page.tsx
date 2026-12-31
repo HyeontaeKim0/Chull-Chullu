@@ -94,8 +94,8 @@ export default async function AdminUsersPage({
                       {user._count.boardComments}
                     </td>
                     <td className="px-4 py-3 text-center text-xs text-neutral-400">
-                      {user.emailVerified
-                        ? new Date(user.emailVerified).toLocaleDateString("ko-KR")
+                      {user.createdAt
+                        ? new Date(user.createdAt).toLocaleDateString("ko-KR")
                         : "—"}
                     </td>
                     <td className="px-4 py-3">

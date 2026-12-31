@@ -54,7 +54,7 @@ export async function getAdminUsers({
 }) {
   const [users, total] = await Promise.all([
     prisma.user.findMany({
-      orderBy: { emailVerified: "desc" },
+      orderBy: { createdAt: { sort: "desc", nulls: "last" } },
       skip: (page - 1) * limit,
       take: limit,
       select: {
@@ -65,7 +65,7 @@ export async function getAdminUsers({
         image: true,
         role: true,
         team: true,
-        emailVerified: true,
+        createdAt: true,
         accounts: { select: { provider: true }, take: 1 },
         _count: {
           select: {
