@@ -66,7 +66,7 @@ export default async function StadiumPage({
               팬들이 남긴 후기 ({posts.length})
             </h2>
             <Link
-              href="/board?category=food"
+              href={`/board?category=food&tag=${encodeURIComponent(stadium.name)}`}
               className="text-xs text-caption underline"
             >
               먹거리 글 전체
