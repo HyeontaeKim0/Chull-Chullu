@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
+import { titleFromContent } from "@/lib/board/postFields";
 import { addTag } from "@/lib/utils/postTags";
 
 /** 글 수정 모드의 입력값과 저장·취소 동작. */
@@ -34,17 +35,27 @@ export function usePostEditor(post: BoardPostDetail) {
     setIsEditing(false);
   };
 
-  const canSave = !isSaving && !!title.trim() && !!content.trim() && !!category;
+  // 본문 첫 줄로 만든 제목이면 제목 칸 없이 본문을 따라간다. 따로 쓴 제목은 그대로 고칠 수 있다.
+  const hasOwnTitle = post.title !== titleFromContent(post.content);
+  const nextTitle = hasOwnTitle ? title : titleFromContent(content);
+  const canSave =
+    !isSaving && !!nextTitle.trim() && !!content.trim() && !!category;
 
   const save = async () => {
-    if (!title.trim() || !content.trim() || !category) return;
+    if (!nextTitle.trim() || !content.trim() || !category) return;
     setIsSaving(true);
 
     try {
       const res = await fetch(`/api/board/${post.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, title, content, tags, images }),
+        body: JSON.stringify({
+          category,
+          title: nextTitle,
+          content,
+          tags,
+          images,
+        }),
       });
 
       if (res.ok) {
@@ -65,6 +76,7 @@ export function usePostEditor(post: BoardPostDetail) {
     isEditing,
     isSaving,
     canSave,
+    hasOwnTitle,
     startEdit: () => setIsEditing(true),
     cancel,
     save,

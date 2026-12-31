@@ -1,3 +1,4 @@
+import { bodyWithoutTitle } from "@/lib/board/postFields";
 import PostImageGallery from "@/components/board/PostImageGallery";
 import PostImagePicker from "@/components/board/PostImagePicker";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
@@ -30,7 +31,7 @@ export default function PostBody({
   return (
     <div className="flex flex-col gap-4">
       <div className="text-sm text-ink leading-7 whitespace-pre-wrap">
-        {post.content}
+        {bodyWithoutTitle(post.title, post.content)}
       </div>
       <PostImageGallery images={post.images ?? []} />
     </div>

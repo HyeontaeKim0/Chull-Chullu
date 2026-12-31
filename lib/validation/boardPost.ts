@@ -1,4 +1,4 @@
-import { BOARD_CATEGORIES } from "@/lib/utils/BoardCategories";
+import { BOARD_CATEGORIES, WRITE_CATEGORIES } from "@/lib/utils/BoardCategories";
 import type { CreateBoardPostRequest } from "@/lib/types/BoardData";
 import { isCloudinaryImageUrl } from "@/lib/utils/cloudinary";
 
@@ -8,17 +8,14 @@ export const BOARD_POST_TAGS_MAX = 5;
 export const BOARD_POST_TAG_MAX = 20;
 export const BOARD_POST_IMAGES_MAX = 3;
 
-const USER_WRITABLE_CATEGORIES = BOARD_CATEGORIES.filter(
-  (category) => category !== "notice",
-);
-
 export function validateBoardPostBody(
   body: CreateBoardPostRequest,
-  options?: { allowNotice?: boolean },
+  // allowLegacy: 옛 카테고리 글을 고칠 때만 쓴다.
+  options?: { allowNotice?: boolean; allowLegacy?: boolean },
 ): string | null {
-  const allowedCategories = options?.allowNotice
-    ? BOARD_CATEGORIES
-    : USER_WRITABLE_CATEGORIES;
+  const allowedCategories = (
+    options?.allowLegacy ? BOARD_CATEGORIES : [...WRITE_CATEGORIES, "notice"]
+  ).filter((category) => options?.allowNotice || category !== "notice");
 
   if (!body.category || !allowedCategories.includes(body.category)) {
     return "유효하지 않은 카테고리입니다.";

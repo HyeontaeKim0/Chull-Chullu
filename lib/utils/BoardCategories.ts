@@ -1,16 +1,19 @@
-// key는 DB에 저장되므로 바꾸지 않는다. 순서대로 글쓰기 화면에 보인다.
+// key는 DB에 저장되므로 바꾸지 않는다. game·mate·question은 옛 글에만 남아 있고 새로 쓰지 않는다.
 export const BOARD_CATEGORY_LABELS: Record<string, string> = {
   notice: "공지",
   free: "자유",
   game: "경기토크",
-  review: "직관후기",
-  food: "구장먹거리",
+  review: "직관 후기",
+  food: "먹거리",
   mate: "직관메이트",
   question: "질문",
-  info: "직관꿀팁",
+  info: "구장 꿀팁",
 };
 
 export const BOARD_CATEGORIES = Object.keys(BOARD_CATEGORY_LABELS);
+
+/** 새 글에서 고를 수 있는 카테고리. 순서대로 글쓰기 화면과 목록 필터에 보인다. */
+export const WRITE_CATEGORIES = ["review", "food", "info", "free"];
 
 // 인기는 글을 쓸 때 고르는 카테고리가 아니라 목록 보기 필터다. 위 목록에는 넣지 않는다.
 export const HOT_FILTER = "hot";

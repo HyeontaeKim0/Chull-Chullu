@@ -1,6 +1,9 @@
 import ProfileAvatar from "@/components/team/ProfileAvatar";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
-import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
+import {
+  BOARD_CATEGORY_LABELS,
+  WRITE_CATEGORIES,
+} from "@/lib/utils/BoardCategories";
 import { countAllComments } from "../CommentSection/commentTree";
 import formatDate from "@/lib/utils/formatDate";
 import type { PostEditor } from "./usePostEditor";
@@ -24,9 +27,9 @@ export default function PostHeader({
           {/* 카테고리 */}
           {isEditing ? (
             <div className="flex flex-wrap gap-2">
-              {Object.entries(BOARD_CATEGORY_LABELS)
-                .filter(([key]) => key !== "notice")
-                .map(([key, label]) => (
+              {[...new Set([...WRITE_CATEGORIES, post.category])]
+                .filter((key) => key !== "notice")
+                .map((key) => (
                   <button
                     key={key}
                     type="button"
@@ -37,7 +40,7 @@ export default function PostHeader({
                         : "bg-white text-body border-line hover:border-signature hover:text-signature"
                     }`}
                   >
-                    {label}
+                    {BOARD_CATEGORY_LABELS[key] ?? key}
                   </button>
                 ))}
             </div>
@@ -48,7 +51,7 @@ export default function PostHeader({
           )}
 
           {/* 제목 */}
-          {isEditing ? (
+          {isEditing && editor.hasOwnTitle ? (
             <input
               type="text"
               value={editor.title}
@@ -57,7 +60,7 @@ export default function PostHeader({
               placeholder="제목을 입력해주세요"
               className="w-full border border-line rounded-lg px-4 py-2.5 text-base font-bold text-ink placeholder-hint focus:outline-none focus:border-signature transition-colors"
             />
-          ) : (
+          ) : isEditing ? null : (
             <h1 className="text-lg md:text-xl font-bold text-ink leading-snug">
               {post.title}
             </h1>

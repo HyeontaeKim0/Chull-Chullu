@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { bodyWithoutTitle } from "@/lib/board/postFields";
 import { getOptimizedCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 import type { BoardPost } from "@/lib/types/BoardData";
@@ -19,7 +20,7 @@ export default function BoardCard({ post }: { post: BoardPost }) {
             {post.title}
           </h3>
           <p className="text-sm text-caption leading-relaxed line-clamp-2">
-            {post.content}
+            {bodyWithoutTitle(post.title, post.content)}
           </p>
         </div>
         {post.images.length > 0 && (

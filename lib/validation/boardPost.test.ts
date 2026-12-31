@@ -32,6 +32,12 @@ describe("validateBoardPostBody", () => {
     expect(validateBoardPostBody(valid)).toBeNull();
   });
 
+  it("옛 카테고리는 글을 고칠 때만 받는다", () => {
+    const legacy = { ...valid, category: "mate" };
+    expect(validateBoardPostBody(legacy)).toBe("유효하지 않은 카테고리입니다.");
+    expect(validateBoardPostBody(legacy, { allowLegacy: true })).toBeNull();
+  });
+
   it("유효하지 않은 카테고리는 거부한다", () => {
     expect(validateBoardPostBody({ ...valid, category: "nope" })).toBe(
       "유효하지 않은 카테고리입니다.",

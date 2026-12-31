@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { HOT_FILTER } from "@/lib/utils/BoardCategories";
+import { HOT_FILTER, WRITE_CATEGORIES } from "@/lib/utils/BoardCategories";
 import { getStadiumTags } from "@/lib/utils/stadiums";
 
 import CreatePostButton from "@/components/board/createPost/Button";
@@ -14,7 +14,7 @@ import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: "커뮤니티",
-  description: "경기토크, 직관후기, 직관메이트를 나누는 야구 커뮤니티입니다.",
+  description: "직관 후기, 구장 먹거리, 구장 꿀팁을 나누는 야구 커뮤니티입니다.",
   alternates: {
     canonical: "/board",
   },
@@ -40,7 +40,7 @@ export default async function BoardPage({
     : category
       ? allPosts.filter((p) => p.category === category)
       : allPosts;
-  // 구장 필터(태그)는 구장먹거리에서만 쓴다.
+  // 구장 필터(태그)는 먹거리에서만 쓴다.
   const filteredPosts =
     category === "food" && tag
       ? byCategory.filter((p) =>
@@ -48,15 +48,14 @@ export default async function BoardPage({
         )
       : byCategory;
 
-  const categories = allPosts.reduce(
-    (acc, p) => {
-      acc[p.category] = (acc[p.category] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
-  // 인기 필터는 항상 맨 앞에 보인다.
-  const filterCounts = { [HOT_FILTER]: hotPosts.length, ...categories };
+  const countOf = (key: string) =>
+    allPosts.filter((p) => p.category === key).length;
+  // 인기 필터는 항상 맨 앞에 보인다. 옛 카테고리 글은 필터 없이 "전체"에서만 보인다.
+  const filterCounts = Object.fromEntries([
+    [HOT_FILTER, hotPosts.length],
+    ...(countOf("notice") > 0 ? [["notice", countOf("notice")]] : []),
+    ...WRITE_CATEGORIES.map((key) => [key, countOf(key)]),
+  ]) as Record<string, number>;
 
   const tagCounts = allPosts
     .flatMap((p) => p.tags)

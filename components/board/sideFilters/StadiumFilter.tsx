@@ -5,7 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { STADIUMS } from "@/lib/utils/stadiums";
 
 /**
- * 구장먹거리를 고르면 아래에 구장별 필터가 나온다.
+ * 먹거리를 고르면 아래에 구장별 필터가 나온다.
  * 후기 글의 태그가 구장 이름이므로, 누르면 그 구장 태그가 붙은 글만 보여 준다.
  */
 export default function StadiumFilter() {
