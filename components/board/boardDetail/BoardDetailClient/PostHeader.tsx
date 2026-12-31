@@ -1,11 +1,9 @@
-import ProfileAvatar from "@/components/team/ProfileAvatar";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
 import {
   BOARD_CATEGORY_LABELS,
   WRITE_CATEGORIES,
 } from "@/lib/utils/BoardCategories";
-import { countAllComments } from "../CommentSection/commentTree";
-import formatDate from "@/lib/utils/formatDate";
+import PostAuthorRow from "./PostAuthorRow";
 import type { PostEditor } from "./usePostEditor";
 
 /** 카테고리·제목(수정 모드면 입력창)과 작성자·조회수·댓글 수. */
@@ -73,50 +71,8 @@ export default function PostHeader({
         </div>
       </div>
 
-      {/* 작성자 정보 + 메타 */}
-      <div className="flex items-center justify-between gap-3 text-xs text-caption border-b border-line pb-5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <ProfileAvatar
-            team={post.author.team}
-            size={36}
-            isOperator={post.author.role === "ADMIN"}
-          />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate text-sm font-semibold text-body">
-              {post.author.displayName}
-            </span>
-            <span>{formatDate(post.createdAt)}</span>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="flex items-center gap-1">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            {viewCount}
-          </span>
-          <span className="flex items-center gap-1">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            {countAllComments(post.comments)}
-          </span>
-        </div>
+      <div className="border-b border-line pb-5">
+        <PostAuthorRow post={post} viewCount={viewCount} />
       </div>
     </div>
   );

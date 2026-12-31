@@ -130,3 +130,16 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* 선택칸의 화살표. 브라우저 기본 화살표는 오른쪽 테두리에 붙어서, 글자 여백과 같은 1rem 안쪽에 직접 그린다. */
+.select-arrow {
+  appearance: none;
+  padding-right: 2.5rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7684' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+.select-arrow:disabled {
+  opacity: 0.6;
+}

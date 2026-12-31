@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { bodyWithoutTitle, placeLine } from "@/lib/board/postFields";
+import { bodyWithoutTitle, placeLine, seatParts } from "@/lib/board/postFields";
 import { getOptimizedCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 import { getStadiumTags, STADIUMS } from "@/lib/utils/stadiums";
@@ -11,16 +11,17 @@ export type { BoardPost };
 export default function BoardCard({ post }: { post: BoardPost }) {
   // 좌석 후기의 태그는 [구장, (경기), 좌석] 순서다. 카드 제목은 "좌석 > 지역", 평점은 카테고리 옆에 둔다.
   const isSeat = post.rating != null;
-  const seat = isSeat && post.tags.length > 1 ? post.tags.at(-1) : undefined;
+  const parts = seatParts(post.tags);
+  const seat = isSeat ? parts.seat : undefined;
   const heading = seat ?? post.title;
   const city = isSeat
-    ? STADIUMS.find((s) => getStadiumTags(s.name).includes(post.tags[0]))?.city
+    ? STADIUMS.find((s) => getStadiumTags(s.name).includes(parts.stadium))?.city
     : undefined;
   // 좌석 후기는 제목이 좌석 이름이라 한마디를 통째로 보여 준다.
   const body = isSeat
     ? post.content
     : bodyWithoutTitle(post.title, post.content);
-  const place = placeLine(isSeat ? post.tags.slice(1, -1) : post.tags);
+  const place = placeLine(isSeat ? parts.match : post.tags);
 
   return (
     <div className="flex flex-col w-full rounded-2xl bg-white overflow-hidden border border-transparent px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer break-keep hover:border-signature transition-colors">

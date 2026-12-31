@@ -3,6 +3,7 @@ import {
   bodyWithoutTitle,
   matchTag,
   placeLine,
+  seatParts,
   ticketStadium,
   titleFromContent,
   toPostTags,
@@ -59,5 +60,16 @@ describe("장소 줄", () => {
     expect(placeLine(["대구삼성라이온즈파크", "블루존 3"])).toBe(
       "대구 · 블루존 3",
     );
+  });
+});
+
+describe("좌석 후기 태그", () => {
+  it("구장·경기·좌석으로 나눈다", () => {
+    expect(seatParts(["구장", "6.14 KIA 3:5 삼성", "블루존 3"])).toEqual({
+      stadium: "구장",
+      match: ["6.14 KIA 3:5 삼성"],
+      seat: "블루존 3",
+    });
+    expect(seatParts(["구장"]).seat).toBeUndefined();
   });
 });

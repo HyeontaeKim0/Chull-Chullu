@@ -172,7 +172,9 @@ export default function PostImagePicker({
               sizes="96px"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-              <span className="text-xs font-semibold text-white">업로드 중</span>
+              <span className="text-xs font-semibold text-white">
+                업로드 중
+              </span>
             </div>
           </div>
         ))}
@@ -201,9 +203,7 @@ export default function PostImagePicker({
         onChange={handleFileChange}
       />
 
-      {uploadError && (
-        <p className="text-xs text-red-500">{uploadError}</p>
-      )}
+      {uploadError && <p className="text-xs text-red-500">{uploadError}</p>}
     </div>
   );
 }

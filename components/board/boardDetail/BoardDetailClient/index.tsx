@@ -13,6 +13,7 @@ import LikeShareBar from "./LikeShareBar";
 import PostBody from "./PostBody";
 import PostHeader from "./PostHeader";
 import PostTags from "./PostTags";
+import SeatPostView from "./SeatPostView";
 import { usePostEditor } from "./usePostEditor";
 import { useViewCount } from "./useViewCount";
 
@@ -37,6 +38,9 @@ export default function BoardDetailClient({
   const viewCount = useViewCount(post.id, post.viewCount, isAuthor);
   const editor = usePostEditor(post);
   const [isDeleting, setIsDeleting] = useState(false);
+  // 좌석 후기는 읽을 때만 사진 우선 화면을 쓴다. 수정 화면은 다른 글과 같다.
+  const seatRating =
+    post.category === "seat" && !editor.isEditing ? post.rating : null;
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -59,9 +63,20 @@ export default function BoardDetailClient({
   };
 
   return (
-    <article className="flex flex-col bg-white rounded-2xl px-4 py-5 md:px-8 md:py-8 gap-5 md:gap-6">
-      <PostHeader post={post} editor={editor} viewCount={viewCount} />
-      <PostBody post={post} editor={editor} />
+    <article
+      // 사진이 맨 위에 오는 좌석 후기는 모서리가 사진을 깎지 않게 위를 각지게 둔다.
+      className={`flex flex-col bg-white rounded-2xl px-4 py-5 md:px-8 md:py-8 gap-5 md:gap-6 ${
+        seatRating != null && post.images.length > 0 ? "rounded-t-none" : ""
+      }`}
+    >
+      {seatRating != null ? (
+        <SeatPostView post={post} rating={seatRating} viewCount={viewCount} />
+      ) : (
+        <>
+          <PostHeader post={post} editor={editor} viewCount={viewCount} />
+          <PostBody post={post} editor={editor} />
+        </>
+      )}
       <LikeShareBar
         postId={post.id}
         title={post.title}
@@ -76,7 +91,8 @@ export default function BoardDetailClient({
           onDelete={deleteModalState.open}
         />
       )}
-      <PostTags post={post} editor={editor} />
+      {/* 좌석 후기의 태그(구장·경기·좌석)는 사진 위에 이미 보인다. */}
+      {seatRating == null && <PostTags post={post} editor={editor} />}
       {!isAuthor && !editor.isEditing && post.author.role !== "ADMIN" && (
         <div className="flex justify-end">
           <ReportBlockButton postId={post.id} currentUserId={currentUserId} />

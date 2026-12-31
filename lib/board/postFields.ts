@@ -60,3 +60,12 @@ export function placeLine(tags: string[]): string {
     .map((tag) => STADIUMS.find((s) => s.name === tag)?.city ?? tag)
     .join(" · ");
 }
+
+/** 좌석 후기의 태그 [구장, (경기), 좌석]을 나눈다. 태그가 하나면 좌석이 없는 것으로 본다. */
+export function seatParts(tags: string[]) {
+  return {
+    stadium: tags[0],
+    match: tags.slice(1, -1),
+    seat: tags.length > 1 ? tags.at(-1) : undefined,
+  };
+}

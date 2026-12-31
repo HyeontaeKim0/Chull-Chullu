@@ -1,6 +1,6 @@
 import {
   RATINGS,
-  SEAT_FEATURES,
+  SEAT_FEATURE_GROUPS,
   SEAT_FEATURES_MAX,
 } from "@/lib/board/seatReview";
 
@@ -40,40 +40,42 @@ export default function SeatReviewFields({
         </div>
       </div>
 
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-2 text-sm font-bold text-body">
-          특징{" "}
-          <span className="text-xs font-normal text-caption">
-            {SEAT_FEATURES_MAX}개까지
-          </span>
-        </legend>
-        <div className="grid grid-cols-2 gap-x-2">
-          {SEAT_FEATURES.map((feature) => {
-            const checked = features.includes(feature);
-            return (
-              <label
-                key={feature}
-                className="flex min-h-9 items-center gap-2 text-[13px] text-ink"
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  disabled={!checked && features.length >= SEAT_FEATURES_MAX}
-                  onChange={() =>
-                    onFeatures(
-                      checked
-                        ? features.filter((f) => f !== feature)
-                        : [...features, feature],
-                    )
-                  }
-                  className="shrink-0 accent-signature"
-                />
-                {feature}
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+      {SEAT_FEATURE_GROUPS.map((group) => (
+        <fieldset key={group.label} className="flex flex-col gap-1">
+          <legend className="mb-2 text-sm font-bold text-body">
+            {group.label}
+          </legend>
+          <div className="grid grid-cols-2 gap-x-2 gap-y-2">
+            {group.features.map((feature) => {
+              const checked = features.includes(feature);
+              return (
+                <label
+                  key={feature}
+                  className="flex min-h-9 items-center gap-2 break-keep text-[13px] text-ink"
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!checked && features.length >= SEAT_FEATURES_MAX}
+                    onChange={() =>
+                      onFeatures(
+                        checked
+                          ? features.filter((f) => f !== feature)
+                          : [...features, feature],
+                      )
+                    }
+                    className="shrink-0 accent-signature"
+                  />
+                  {feature}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+      <p className="-mt-2 text-xs text-caption">
+        둘을 합쳐 {SEAT_FEATURES_MAX}개까지 고를 수 있어요.
+      </p>
     </>
   );
 }

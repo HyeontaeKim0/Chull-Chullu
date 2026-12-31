@@ -138,7 +138,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
       <select
         value={stadium}
         onChange={(e) => setStadium(e.target.value)}
-        className={`${FIELD} font-normal`}
+        className={`${FIELD} select-arrow font-normal`}
       >
         <option value="">구장을 골라 주세요</option>
         {STADIUMS.map((s) => (
@@ -198,7 +198,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
               <select
                 value={ticketId}
                 onChange={(e) => selectTicket(e.target.value)}
-                className={`${FIELD} font-normal`}
+                className={`${FIELD} select-arrow font-normal`}
               >
                 <option value="">티켓 없이 쓰기</option>
                 {tickets.map((t) => (
@@ -222,7 +222,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
               <span className="text-sm font-bold text-body">
                 좌석 <span className="text-red-400">*</span>
               </span>
-              <div className="grid grid-cols-[3fr_2fr] gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <select
                   aria-label="좌석 구역"
                   value={zone?.name ?? ""}
@@ -230,7 +230,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
                     setZoneName(e.target.value);
                     setBlock("");
                   }}
-                  className={FIELD}
+                  className={`${FIELD} select-arrow`}
                 >
                   <option value="">구역</option>
                   {zones.map((z) => (
@@ -244,7 +244,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
                   value={zoneBlock}
                   onChange={(e) => setBlock(e.target.value)}
                   disabled={!zone || zone.blocks.length === 0}
-                  className={`${FIELD} disabled:text-hint`}
+                  className={`${FIELD} select-arrow disabled:text-hint`}
                 >
                   <option value="">
                     {zone && zone.blocks.length === 0 ? "번호 없음" : "블록"}
