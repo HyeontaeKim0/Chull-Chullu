@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import PostImagePicker from "@/components/board/PostImagePicker";
+import SeatReviewFields from "@/components/board/SeatReviewFields";
 import {
   matchTag,
   ticketStadium,
@@ -13,8 +14,8 @@ import {
 import { SEAT_ZONES } from "@/lib/stadium/seats";
 import type { TicketData } from "@/lib/tickets/ticket";
 import {
-  BOARD_CATEGORY_LABELS,
   WRITE_CATEGORIES,
+  WRITE_TAB_LABELS,
 } from "@/lib/utils/BoardCategories";
 import { STADIUMS } from "@/lib/utils/stadiums";
 
@@ -25,6 +26,7 @@ export type WriteTicket = Pick<
 
 const PLACEHOLDERS: Record<string, string> = {
   review: "오늘 직관에서 뭐가 기억에 남아요?",
+  seat: "한마디 (안 써도 돼요)",
   food: "뭘 먹었고, 맛은 어땠어요?",
   info: "다른 팬에게 알려주고 싶은 것을 적어 주세요",
   free: "하고 싶은 이야기를 적어 주세요",
@@ -50,23 +52,31 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
   const [tipType, setTipType] = useState("");
   const [zoneName, setZoneName] = useState("");
   const [block, setBlock] = useState("");
+  const [manualSeat, setManualSeat] = useState("");
+  const [rating, setRating] = useState<number | null>(null);
+  const [features, setFeatures] = useState<string[]>([]);
   const [content, setContent] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const ticket = tickets.find((t) => t.id === ticketId);
-  const needsStadium = category === "food" || category === "info";
-  // 좌석 배치를 아는 구장에서만 구역을 고른다. 구장을 바꾸면 그 구장에 없는 선택은 버려진다.
-  const zones =
-    category === "info" && tipType === "좌석"
-      ? SEAT_ZONES[STADIUMS.find((s) => s.name === stadium)?.id ?? ""]
-      : undefined;
+  const isSeat = category === "seat";
+  const needsStadium = isSeat || category === "food" || category === "info";
+  // 좌석 배치를 아는 구장은 골라서, 모르는 구장은 직접 적는다. 구장을 바꾸면 없는 선택은 버려진다.
+  const picked = STADIUMS.find((s) => s.name === stadium);
+  const zones = SEAT_ZONES[picked?.id ?? ""];
   const zone = zones?.find((z) => z.name === zoneName);
   const zoneBlock = zone?.blocks.includes(block) ? block : "";
+  const seatLabel = zones
+    ? zone && (zone.blocks.length === 0 || zoneBlock)
+      ? `${zone.name} ${zoneBlock}`.trim()
+      : ""
+    : manualSeat.trim();
   const isValid =
     !!category &&
-    !!content.trim() &&
+    (isSeat || !!content.trim()) &&
     (!needsStadium || !!stadium) &&
+    (!isSeat || (!!seatLabel && !!rating)) &&
     (category !== "info" || !!tipType);
 
   const selectTicket = (id: string) => {
@@ -81,14 +91,9 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
         ticket ? [ticketStadium(ticket), matchTag(ticket), seat] : [seat],
       );
     }
+    if (isSeat) return toPostTags([stadium, seatLabel]);
     if (category === "food") return toPostTags([stadium, shop]);
-    if (category === "info") {
-      return toPostTags([
-        stadium,
-        tipType,
-        zone ? `${zone.name} ${zoneBlock}` : "",
-      ]);
-    }
+    if (category === "info") return toPostTags([stadium, tipType]);
     return [];
   };
 
@@ -102,9 +107,12 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           category,
-          title: titleFromContent(content),
+          // 한마디 없이 올린 자리 후기는 자리 이름이 제목이 된다.
+          title: titleFromContent(content) || `${picked?.city} ${seatLabel}`,
           content,
           tags: buildTags(),
+          rating: isSeat ? rating : null,
+          features: isSeat ? features : [],
           images,
         }),
       });
@@ -168,7 +176,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
         </div>
 
         <div className="flex flex-col gap-5 bg-white rounded-2xl px-4 py-5 md:px-8 md:py-8">
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-5 gap-1.5">
             {WRITE_CATEGORIES.map((key) => (
               <button
                 key={key}
@@ -181,7 +189,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
                     : "bg-white text-body border-line"
                 }`}
               >
-                {BOARD_CATEGORY_LABELS[key]}
+                {WRITE_TAB_LABELS[key]}
               </button>
             ))}
           </div>
@@ -258,9 +266,11 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
             </div>
           )}
 
-          {zones && (
+          {isSeat && zones && (
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-bold text-body">어디 자리예요?</span>
+              <span className="text-sm font-bold text-body">
+                좌석 <span className="text-red-400">*</span>
+              </span>
               <div className="grid grid-cols-[3fr_2fr] gap-2">
                 <select
                   aria-label="좌석 구역"
@@ -298,15 +308,50 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
             </div>
           )}
 
+          {isSeat && !zones && (
+            <label className="flex flex-col gap-2 text-sm font-bold text-body">
+              <span>
+                좌석 <span className="text-red-400">*</span>
+              </span>
+              <input
+                value={manualSeat}
+                onChange={(e) => setManualSeat(e.target.value)}
+                maxLength={20}
+                placeholder={
+                  stadium ? "예: 1루 내야 114블록" : "구장을 먼저 골라 주세요"
+                }
+                disabled={!stadium}
+                className={`${FIELD} font-normal`}
+              />
+            </label>
+          )}
+
+          {isSeat && (
+            <>
+              <PostImagePicker
+                images={images}
+                onChange={setImages}
+                label="시야 사진"
+              />
+              <SeatReviewFields
+                rating={rating}
+                onRating={setRating}
+                features={features}
+                onFeatures={setFeatures}
+              />
+            </>
+          )}
+
           <label className="flex flex-col gap-2 text-sm font-bold text-body">
             <span>
-              내용 <span className="text-red-400">*</span>
+              {isSeat ? "한마디" : "내용"}
+              {!isSeat && <span className="text-red-400"> *</span>}
             </span>
             <textarea
               value={content}
               onChange={(e) => setContent(e.target.value)}
               maxLength={3000}
-              rows={10}
+              rows={isSeat ? 3 : 10}
               placeholder={PLACEHOLDERS[category] ?? "카테고리를 먼저 골라 주세요"}
               className={`${FIELD} font-normal resize-none leading-relaxed`}
             />
@@ -315,7 +360,9 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
             </span>
           </label>
 
-          <PostImagePicker images={images} onChange={setImages} />
+          {!isSeat && (
+            <PostImagePicker images={images} onChange={setImages} />
+          )}
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import SeatReviewSummary from "@/components/board/SeatReviewSummary";
 import { bodyWithoutTitle } from "@/lib/board/postFields";
 import { getOptimizedCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
@@ -40,6 +41,8 @@ export default function BoardCard({ post }: { post: BoardPost }) {
           </div>
         )}
       </div>
+
+      <SeatReviewSummary rating={post.rating} features={post.features} />
 
       {/* 태그 */}
       {post.tags.length > 0 && (

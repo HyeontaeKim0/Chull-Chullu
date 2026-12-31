@@ -276,6 +276,8 @@ export async function createBoardPost(
       content: data.content,
       images: data.images ?? [],
       tags: data.tags ?? [],
+      rating: data.rating ?? null,
+      features: data.features ?? [],
       authorId,
       authorTeam,
     },
@@ -294,6 +296,8 @@ export async function updateBoardPost(
       content: data.content,
       images: data.images ?? [],
       tags: data.tags ?? [],
+      rating: data.rating ?? null,
+      features: data.features ?? [],
     },
     include: {
       author: { select: authorSelect },

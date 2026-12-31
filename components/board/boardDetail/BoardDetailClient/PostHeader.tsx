@@ -27,7 +27,12 @@ export default function PostHeader({
           {/* 카테고리 */}
           {isEditing ? (
             <div className="flex flex-wrap gap-2">
-              {[...new Set([...WRITE_CATEGORIES, post.category])]
+              {(post.category === "seat"
+                ? ["seat"]
+                : [...new Set([...WRITE_CATEGORIES, post.category])].filter(
+                    (key) => key !== "seat",
+                  )
+              )
                 .filter((key) => key !== "notice")
                 .map((key) => (
                   <button

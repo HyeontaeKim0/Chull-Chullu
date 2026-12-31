@@ -4,7 +4,7 @@ import { getStadiumByTeam } from "@/lib/utils/stadiums";
 import { BOARD_POST_TAG_MAX } from "@/lib/validation/boardPost";
 
 /** 구장 꿀팁의 종류 */
-export const TIP_TYPES = ["좌석", "교통", "편의시설"];
+export const TIP_TYPES = ["교통", "편의시설"];
 
 const TITLE_FROM_BODY_MAX = 40;
 

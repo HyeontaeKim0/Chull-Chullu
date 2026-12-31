@@ -30,7 +30,11 @@ export async function generateMetadata({
     return { title: "게시글" };
   }
 
-  const description = post.content.replace(/\s+/g, " ").trim().slice(0, 150);
+  const description =
+    post.content.replace(/\s+/g, " ").trim().slice(0, 150) ||
+    [post.rating && `시야 ${post.rating}/5`, ...post.features]
+      .filter(Boolean)
+      .join(" · ");
 
   // 사진이 있는 글은 첫 사진을, 없으면 제목 카드를 미리보기로 쓴다.
   const image = {

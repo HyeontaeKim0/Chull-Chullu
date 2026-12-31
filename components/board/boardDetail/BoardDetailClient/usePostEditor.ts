@@ -15,6 +15,9 @@ export function usePostEditor(post: BoardPostDetail) {
   const [content, setContent] = useState(post.content);
   const [tags, setTags] = useState<string[]>(post.tags);
   const [images, setImages] = useState<string[]>(post.images ?? []);
+  const [rating, setRating] = useState(post.rating);
+  const [features, setFeatures] = useState<string[]>(post.features);
+  const isSeat = post.category === "seat";
   const [tagInput, setTagInput] = useState("");
 
   const onTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -31,18 +34,23 @@ export function usePostEditor(post: BoardPostDetail) {
     setContent(post.content);
     setTags(post.tags);
     setImages(post.images ?? []);
+    setRating(post.rating);
+    setFeatures(post.features);
     setTagInput("");
     setIsEditing(false);
   };
 
   // 본문 첫 줄로 만든 제목이면 제목 칸 없이 본문을 따라간다. 따로 쓴 제목은 그대로 고칠 수 있다.
   const hasOwnTitle = post.title !== titleFromContent(post.content);
-  const nextTitle = hasOwnTitle ? title : titleFromContent(content);
+  const nextTitle = hasOwnTitle
+    ? title
+    : titleFromContent(content) || (isSeat ? post.title : "");
+  const hasBody = isSeat || !!content.trim();
   const canSave =
-    !isSaving && !!nextTitle.trim() && !!content.trim() && !!category;
+    !isSaving && !!nextTitle.trim() && hasBody && !!category;
 
   const save = async () => {
-    if (!nextTitle.trim() || !content.trim() || !category) return;
+    if (!nextTitle.trim() || !hasBody || !category) return;
     setIsSaving(true);
 
     try {
@@ -55,6 +63,8 @@ export function usePostEditor(post: BoardPostDetail) {
           content,
           tags,
           images,
+          rating,
+          features,
         }),
       });
 
@@ -90,6 +100,10 @@ export function usePostEditor(post: BoardPostDetail) {
     setTags,
     images,
     setImages,
+    rating,
+    setRating,
+    features,
+    setFeatures,
     tagInput,
     setTagInput,
     onTagKeyDown,

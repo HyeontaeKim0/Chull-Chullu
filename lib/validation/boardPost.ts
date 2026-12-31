@@ -1,3 +1,8 @@
+import {
+  RATINGS,
+  SEAT_FEATURES,
+  SEAT_FEATURES_MAX,
+} from "@/lib/board/seatReview";
 import { BOARD_CATEGORIES, WRITE_CATEGORIES } from "@/lib/utils/BoardCategories";
 import type { CreateBoardPostRequest } from "@/lib/types/BoardData";
 import { isCloudinaryImageUrl } from "@/lib/utils/cloudinary";
@@ -30,11 +35,25 @@ export function validateBoardPostBody(
   }
 
   const content = body.content?.trim() ?? "";
-  if (!content) {
+  // 자리 후기는 고르기만 해도 올릴 수 있다.
+  if (!content && body.category !== "seat") {
     return "내용을 입력해주세요.";
   }
   if (content.length > BOARD_POST_CONTENT_MAX) {
     return `내용은 ${BOARD_POST_CONTENT_MAX}자 이내로 입력해주세요.`;
+  }
+
+  if (body.category === "seat") {
+    if (!RATINGS.includes(body.rating as number)) {
+      return "시야 평점을 골라주세요.";
+    }
+    const features = body.features ?? [];
+    if (
+      features.length > SEAT_FEATURES_MAX ||
+      features.some((feature) => !SEAT_FEATURES.includes(feature))
+    ) {
+      return `특징은 ${SEAT_FEATURES_MAX}개까지 고를 수 있습니다.`;
+    }
   }
 
   const tags = body.tags ?? [];
@@ -72,7 +91,11 @@ export function normalizeBoardPostBody(
   return {
     category: body.category,
     title: body.title.trim(),
-    content: body.content.trim(),
+    content: (body.content ?? "").trim(),
+    // 평점과 특징은 자리 후기에만 남긴다.
+    rating: body.category === "seat" ? body.rating : null,
+    features:
+      body.category === "seat" ? [...new Set(body.features ?? [])] : [],
     images: body.images ?? [],
     tags: (body.tags ?? []).map((tag) => tag.trim().replace(/^#/, "")),
   };

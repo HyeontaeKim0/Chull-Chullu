@@ -108,6 +108,10 @@ model BoardPost {
   content      String         @db.Text
   images       String[]       @default([])
   tags         String[]
+  /// 자리 후기의 시야 평점(1~5). 다른 글은 비어 있다.
+  rating       Int?
+  /// 자리 후기에서 고른 특징. 다른 글은 빈 배열.
+  features     String[]       @default([])
   viewCount    Int            @default(0)
   likeCount    Int            @default(0)
   authorId     String

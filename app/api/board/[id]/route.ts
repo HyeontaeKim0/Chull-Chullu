@@ -54,6 +54,14 @@ export async function PATCH(
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
 
+    // 자리 후기는 입력 칸이 달라서 다른 카테고리와 서로 바꾸지 않는다.
+    if ((post.category === "seat") !== (body.category === "seat")) {
+      return NextResponse.json(
+        { error: "자리 후기는 카테고리를 바꿀 수 없습니다." },
+        { status: 400 },
+      );
+    }
+
     const updated = await updateBoardPost(id, normalizeBoardPostBody(body));
     return NextResponse.json(presentBoardPost(updated, session.user.id));
   } catch (error) {

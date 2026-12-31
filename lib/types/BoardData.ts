@@ -14,6 +14,8 @@ export type BoardPost = {
   content: string;
   images: string[];
   tags: string[];
+  rating: number | null;
+  features: string[];
   viewCount: number;
   likeCount: number;
   createdAt: Date | string;
@@ -49,6 +51,8 @@ export type BoardPostDetail = {
   content: string;
   images: string[];
   tags: string[];
+  rating: number | null;
+  features: string[];
   viewCount: number;
   likeCount: number;
   createdAt: Date | string;
@@ -64,4 +68,6 @@ export type CreateBoardPostRequest = {
   content: string;
   images?: string[];
   tags: string[];
+  rating?: number | null;
+  features?: string[];
 };

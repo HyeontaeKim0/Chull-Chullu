@@ -38,6 +38,20 @@ describe("validateBoardPostBody", () => {
     expect(validateBoardPostBody(legacy, { allowLegacy: true })).toBeNull();
   });
 
+  it("자리 후기는 내용 없이도 평점이 있으면 받고, 특징은 3개까지다", () => {
+    const seat = { ...valid, category: "seat", content: "", rating: 4 };
+    expect(validateBoardPostBody(seat)).toBeNull();
+    expect(validateBoardPostBody({ ...seat, rating: 6 })).toBe(
+      "시야 평점을 골라주세요.",
+    );
+    expect(
+      validateBoardPostBody({ ...seat, features: ["없는 특징"] }),
+    ).not.toBeNull();
+    expect(
+      normalizeBoardPostBody({ ...valid, rating: 5, features: ["파울볼 조심"] }),
+    ).toMatchObject({ rating: null, features: [] });
+  });
+
   it("유효하지 않은 카테고리는 거부한다", () => {
     expect(validateBoardPostBody({ ...valid, category: "nope" })).toBe(
       "유효하지 않은 카테고리입니다.",

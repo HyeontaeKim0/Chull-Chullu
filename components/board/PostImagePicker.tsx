@@ -23,6 +23,7 @@ type PostImagePickerProps = {
   images: string[];
   onChange: (images: string[]) => void;
   disabled?: boolean;
+  label?: string;
 };
 
 type UploadingImage = {
@@ -34,6 +35,7 @@ export default function PostImagePicker({
   images,
   onChange,
   disabled = false,
+  label = "이미지",
 }: PostImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploadingImages, setUploadingImages] = useState<UploadingImage[]>([]);
@@ -122,7 +124,7 @@ export default function PostImagePicker({
   return (
     <div className="flex flex-col gap-2">
       <label className="text-sm font-bold text-body">
-        이미지{" "}
+        {label}{" "}
         <span className="text-xs text-caption font-normal">
           (최대 {BOARD_POST_IMAGES_MAX}장, JPG/PNG/WEBP, 5MB 이하)
         </span>

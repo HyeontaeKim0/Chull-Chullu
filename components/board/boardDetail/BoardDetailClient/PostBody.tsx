@@ -1,6 +1,8 @@
 import { bodyWithoutTitle } from "@/lib/board/postFields";
 import PostImageGallery from "@/components/board/PostImageGallery";
 import PostImagePicker from "@/components/board/PostImagePicker";
+import SeatReviewFields from "@/components/board/SeatReviewFields";
+import SeatReviewSummary from "@/components/board/SeatReviewSummary";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
 import type { PostEditor } from "./usePostEditor";
 
@@ -16,6 +18,14 @@ export default function PostBody({
     return (
       <div className="flex flex-col gap-4">
         <PostImagePicker images={editor.images} onChange={editor.setImages} />
+        {post.category === "seat" && (
+          <SeatReviewFields
+            rating={editor.rating}
+            onRating={editor.setRating}
+            features={editor.features}
+            onFeatures={editor.setFeatures}
+          />
+        )}
         <textarea
           value={editor.content}
           onChange={(e) => editor.setContent(e.target.value)}
@@ -30,6 +40,7 @@ export default function PostBody({
 
   return (
     <div className="flex flex-col gap-4">
+      <SeatReviewSummary rating={post.rating} features={post.features} />
       <div className="text-sm text-ink leading-7 whitespace-pre-wrap">
         {bodyWithoutTitle(post.title, post.content)}
       </div>
