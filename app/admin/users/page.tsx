@@ -71,10 +71,12 @@ export default async function AdminUsersPage({
                       </div>
                     </td>
                     <td className="px-4 py-3 text-neutral-500 text-xs">
-                      <AccountLabel
-                        provider={user.accounts[0]?.provider}
-                        email={user.email}
-                      />
+                      {user.email ?? (
+                        <AccountLabel
+                          provider={user.accounts[0]?.provider}
+                          email={user.email}
+                        />
+                      )}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span

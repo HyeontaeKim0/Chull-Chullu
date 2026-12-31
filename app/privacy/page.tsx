@@ -23,8 +23,8 @@ export default function PrivacyPage() {
               저장합니다.
             </span>,
             <span key="kakao">
-              <b>카카오 로그인 시:</b> 카카오 회원번호와 카카오가 발급한 인증
-              토큰. 이름, 이메일, 프로필 사진은 저장하지 않습니다.
+              <b>카카오 로그인 시:</b> 이메일, 카카오 회원번호와 카카오가 발급한
+              인증 토큰. 이름과 프로필 사진은 저장하지 않습니다.
             </span>,
             <span key="b">
               <b>이용자가 입력하는 정보:</b> 응원팀, 작성한 글·댓글·사진·태그,
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
       <LegalSection title="2. 이용 목적">
         <LegalList
           items={[
-            "회원 식별과 로그인, 부정 이용 방지",
+            "회원 식별과 로그인, 중복 가입 확인, 부정 이용 방지",
             "응원팀에 맞는 화면과 익명 이름 제공",
             "글·댓글·좋아요·알림 등 커뮤니티 기능 제공",
             "조회수 집계(같은 사람이 같은 날 여러 번 세지 않도록)와 서비스 개선",
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
             "Neon, Inc. — 데이터베이스 (회원 정보, 글·댓글 등 모든 저장 정보)",
             "Cloudinary Ltd. — 업로드한 사진 저장·전송 (사진)",
             "Google LLC — 로그인 인증 (Google 계정 정보)",
-            "Kakao Corp. — 로그인 인증 (카카오 회원번호)",
+            "Kakao Corp. — 로그인 인증 (카카오 계정 정보)",
             "Kakao Corp. — 지도·장소 검색. 구장 페이지를 열면 이용자의 브라우저가 카카오 서버에 직접 접속합니다.",
           ]}
         />

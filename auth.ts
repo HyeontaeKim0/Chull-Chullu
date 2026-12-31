@@ -5,6 +5,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 
 import { authConfig } from "./auth.config";
 import { prisma } from "@/lib/prisma";
+import { verifiedKakaoEmail } from "@/lib/auth/kakaoEmail";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -23,9 +24,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           Kakao({
             clientId: process.env.AUTH_KAKAO_ID,
             clientSecret: process.env.AUTH_KAKAO_SECRET,
-            // 화면에는 익명 이름만 쓰므로 회원번호 말고는 저장하지 않는다.
+            // 화면에는 익명 이름만 쓰므로 회원번호와 이메일 말고는 저장하지 않는다.
             profile: (profile) => ({
               id: String(profile.id),
+              email: verifiedKakaoEmail(profile),
               role: "USER" as const,
             }),
             // 카카오가 더 보내는 값(refresh_token_expires_in)은 저장할 칸이 없어 오류가 난다.
@@ -44,6 +46,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // DB 세션은 Edge 미들웨어와 Prisma 조합에서 문제가 되기 쉬워 JWT 세션을 사용합니다.
   // User / Account 등은 여전히 PostgreSQL에 저장됩니다.
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  // 구글과 카카오의 이메일이 같으면 Auth.js가 로그인을 막는다. 이유를 우리 화면에서 알려 준다.
+  pages: { signIn: "/auth/signin" },
+  events: {
+    // 이메일을 받기 전에 카카오로 가입한 사람은 다시 로그인할 때 채운다.
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== "kakao" || !user.id || user.email) return;
+      const email = verifiedKakaoEmail(profile);
+      if (!email) return;
+      // 같은 이메일의 구글 계정이 있으면 비워 둔다. 로그인은 그대로 된다.
+      const taken = await prisma.user.findUnique({ where: { email } });
+      if (taken) return;
+      await prisma.user.update({ where: { id: user.id }, data: { email } });
+    },
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
