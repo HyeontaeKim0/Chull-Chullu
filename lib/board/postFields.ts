@@ -1,6 +1,6 @@
 import type { TicketData } from "@/lib/tickets/ticket";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
-import { getStadiumByTeam } from "@/lib/utils/stadiums";
+import { getStadiumByTeam, STADIUMS } from "@/lib/utils/stadiums";
 import { BOARD_POST_TAG_MAX } from "@/lib/validation/boardPost";
 
 /** 구장 꿀팁의 종류 */
@@ -52,4 +52,11 @@ export function toPostTags(values: string[]): string[] {
     )
     .filter(Boolean);
   return [...new Set(tags)];
+}
+
+/** 목록에 보이는 짧은 장소 줄. 태그의 구장 이름은 도시 이름으로 줄인다. */
+export function placeLine(tags: string[]): string {
+  return tags
+    .map((tag) => STADIUMS.find((s) => s.name === tag)?.city ?? tag)
+    .join(" · ");
 }

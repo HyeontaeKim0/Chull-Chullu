@@ -6,7 +6,6 @@ import PostImagePicker from "@/components/board/PostImagePicker";
 import SeatReviewFields from "@/components/board/SeatReviewFields";
 import {
   matchTag,
-  ticketStadium,
   TIP_TYPES,
   titleFromContent,
   toPostTags,
@@ -14,10 +13,11 @@ import {
 import { SEAT_ZONES } from "@/lib/stadium/seats";
 import type { TicketData } from "@/lib/tickets/ticket";
 import {
+  BOARD_CATEGORY_LABELS,
   WRITE_CATEGORIES,
-  WRITE_TAB_LABELS,
 } from "@/lib/utils/BoardCategories";
-import { STADIUMS } from "@/lib/utils/stadiums";
+import { getStadiumByTeam, STADIUMS } from "@/lib/utils/stadiums";
+import type { TeamCode } from "@/lib/utils/teams";
 
 export type WriteTicket = Pick<
   TicketData,
@@ -25,7 +25,6 @@ export type WriteTicket = Pick<
 >;
 
 const PLACEHOLDERS: Record<string, string> = {
-  review: "오늘 직관에서 뭐가 기억에 남아요?",
   seat: "한마디 (안 써도 돼요)",
   food: "뭘 먹었고, 맛은 어땠어요?",
   info: "다른 팬에게 알려주고 싶은 것을 적어 주세요",
@@ -47,7 +46,6 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
     () => STADIUMS.find((s) => s.name === params.get("tag"))?.name ?? "",
   );
   const [ticketId, setTicketId] = useState("");
-  const [seat, setSeat] = useState("");
   const [shop, setShop] = useState("");
   const [tipType, setTipType] = useState("");
   const [zoneName, setZoneName] = useState("");
@@ -74,24 +72,24 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
     : manualSeat.trim();
   const isValid =
     !!category &&
-    (isSeat || !!content.trim()) &&
+    (isSeat ? !!seatLabel && !!rating : !!content.trim()) &&
     (!needsStadium || !!stadium) &&
-    (!isSeat || (!!seatLabel && !!rating)) &&
     (category !== "info" || !!tipType);
 
   const selectTicket = (id: string) => {
     setTicketId(id);
-    setSeat(tickets.find((t) => t.id === id)?.seat.slice(0, 20) ?? "");
+    const next = tickets.find((t) => t.id === id);
+    if (!next) return;
+    const home = getStadiumByTeam(next.home as TeamCode);
+    if (home) setStadium(home.name);
+    setManualSeat(next.seat.slice(0, 20));
   };
 
   /** 지금 카테고리의 칸만 태그로 남긴다. 다른 카테고리에서 고른 값은 버린다. */
   const buildTags = () => {
-    if (category === "review") {
-      return toPostTags(
-        ticket ? [ticketStadium(ticket), matchTag(ticket), seat] : [seat],
-      );
+    if (isSeat) {
+      return toPostTags([stadium, ticket ? matchTag(ticket) : "", seatLabel]);
     }
-    if (isSeat) return toPostTags([stadium, seatLabel]);
     if (category === "food") return toPostTags([stadium, shop]);
     if (category === "info") return toPostTags([stadium, tipType]);
     return [];
@@ -107,8 +105,8 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           category,
-          // 한마디 없이 올린 자리 후기는 자리 이름이 제목이 된다.
-          title: titleFromContent(content) || `${picked?.city} ${seatLabel}`,
+          // 한마디 없이 올린 좌석 후기는 자리 이름이 제목이 된다.
+          title: titleFromContent(content) || seatLabel,
           content,
           tags: buildTags(),
           rating: isSeat ? rating : null,
@@ -176,7 +174,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
         </div>
 
         <div className="flex flex-col gap-5 bg-white rounded-2xl px-4 py-5 md:px-8 md:py-8">
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
             {WRITE_CATEGORIES.map((key) => (
               <button
                 key={key}
@@ -189,83 +187,36 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
                     : "bg-white text-body border-line"
                 }`}
               >
-                {WRITE_TAB_LABELS[key]}
+                {BOARD_CATEGORY_LABELS[key]}
               </button>
             ))}
           </div>
 
-          {category === "review" && (
-            <>
-              {tickets.length > 0 && (
-                <label className="flex flex-col gap-2 text-sm font-bold text-body">
-                  내 티켓
-                  <select
-                    value={ticketId}
-                    onChange={(e) => selectTicket(e.target.value)}
-                    className={`${FIELD} font-normal`}
-                  >
-                    <option value="">티켓 없이 쓰기</option>
-                    {tickets.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {matchTag(t)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label className="flex flex-col gap-2 text-sm font-bold text-body">
-                좌석
-                <input
-                  value={seat}
-                  onChange={(e) => setSeat(e.target.value)}
-                  maxLength={20}
-                  placeholder="예: 3루 내야 12블록 (비우면 안 보여요)"
-                  className={`${FIELD} font-normal`}
-                />
-              </label>
-            </>
+          {isSeat && tickets.length > 0 && (
+            <label className="flex flex-col gap-2 text-sm font-bold text-body">
+              내 티켓
+              <select
+                value={ticketId}
+                onChange={(e) => selectTicket(e.target.value)}
+                className={`${FIELD} font-normal`}
+              >
+                <option value="">티켓 없이 쓰기</option>
+                {tickets.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {matchTag(t)}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
           {needsStadium && stadiumField}
 
-          {category === "food" && (
-            <label className="flex flex-col gap-2 text-sm font-bold text-body">
-              매장 이름
-              <input
-                value={shop}
-                onChange={(e) => setShop(e.target.value)}
-                maxLength={20}
-                placeholder="어느 매장이에요?"
-                className={`${FIELD} font-normal`}
-              />
-            </label>
-          )}
-
-          {category === "info" && (
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-bold text-body">
-                종류 <span className="text-red-400">*</span>
-              </span>
-              <div className="flex gap-4">
-                {TIP_TYPES.map((type) => (
-                  <label
-                    key={type}
-                    className="flex items-center gap-1.5 py-1 text-sm text-ink"
-                  >
-                    <input
-                      type="radio"
-                      name="tipType"
-                      checked={tipType === type}
-                      onChange={() => setTipType(type)}
-                      className="accent-signature"
-                    />
-                    {type}
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
-
+                  {isSeat && ticket?.seat && zones && (
+                    <p className="-mb-3 text-xs text-caption">
+                      티켓에 적은 좌석: {ticket.seat}
+                    </p>
+                  )}
           {isSeat && zones && (
             <div className="flex flex-col gap-2">
               <span className="text-sm font-bold text-body">
@@ -326,6 +277,44 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
             </label>
           )}
 
+          {category === "food" && (
+            <label className="flex flex-col gap-2 text-sm font-bold text-body">
+              매장 이름
+              <input
+                value={shop}
+                onChange={(e) => setShop(e.target.value)}
+                maxLength={20}
+                placeholder="어느 매장이에요?"
+                className={`${FIELD} font-normal`}
+              />
+            </label>
+          )}
+
+          {category === "info" && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-bold text-body">
+                종류 <span className="text-red-400">*</span>
+              </span>
+              <div className="flex gap-4">
+                {TIP_TYPES.map((type) => (
+                  <label
+                    key={type}
+                    className="flex items-center gap-1.5 py-1 text-sm text-ink"
+                  >
+                    <input
+                      type="radio"
+                      name="tipType"
+                      checked={tipType === type}
+                      onChange={() => setTipType(type)}
+                      className="accent-signature"
+                    />
+                    {type}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
           {isSeat && (
             <>
               <PostImagePicker
@@ -363,6 +352,7 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
           {!isSeat && (
             <PostImagePicker images={images} onChange={setImages} />
           )}
+
         </div>
       </div>
     </div>

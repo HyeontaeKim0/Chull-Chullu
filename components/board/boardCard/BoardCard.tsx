@@ -1,28 +1,65 @@
 import Image from "next/image";
-import SeatReviewSummary from "@/components/board/SeatReviewSummary";
-import { bodyWithoutTitle } from "@/lib/board/postFields";
+import { bodyWithoutTitle, placeLine } from "@/lib/board/postFields";
 import { getOptimizedCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
+import { getStadiumTags, STADIUMS } from "@/lib/utils/stadiums";
 import type { BoardPost } from "@/lib/types/BoardData";
 import formatRelativeTime from "@/lib/utils/FormatRelativeTime";
 
 export type { BoardPost };
 
 export default function BoardCard({ post }: { post: BoardPost }) {
+  // 좌석 후기의 태그는 [구장, (경기), 좌석] 순서다. 카드 제목은 "좌석 > 지역", 평점은 카테고리 옆에 둔다.
+  const isSeat = post.rating != null;
+  const seat = isSeat && post.tags.length > 1 ? post.tags.at(-1) : undefined;
+  const heading = seat ?? post.title;
+  const city = isSeat
+    ? STADIUMS.find((s) => getStadiumTags(s.name).includes(post.tags[0]))?.city
+    : undefined;
+  // 좌석 후기는 제목이 좌석 이름이라 한마디를 통째로 보여 준다.
+  const body = isSeat
+    ? post.content
+    : bodyWithoutTitle(post.title, post.content);
+  const place = placeLine(isSeat ? post.tags.slice(1, -1) : post.tags);
+
   return (
-    <div className="flex flex-col w-full rounded-2xl bg-white overflow-hidden border border-transparent px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer hover:border-signature transition-colors">
-      {/* 상단: 카테고리 + 제목 (사진이 있으면 오른쪽에 대표 사진) */}
+    <div className="flex flex-col w-full rounded-2xl bg-white overflow-hidden border border-transparent px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer break-keep hover:border-signature transition-colors">
+      {/* 상단: 글 요약 (사진이 있으면 오른쪽에 대표 사진) */}
       <div className="flex items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-[11px] font-medium text-caption bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
-            {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
-          </span>
-          <h3 className="text-base font-bold text-ink leading-snug line-clamp-1">
-            {post.title}
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="mb-0.5 flex items-center gap-1.5">
+            <span className="text-[11px] font-medium text-caption bg-[#f1f2f4] rounded px-1.5 py-0.5">
+              {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
+            </span>
+            {isSeat && (
+              <span className="text-xs font-bold text-ink">
+                <span className="text-[#f5a623]">★</span>
+                {post.rating}/5
+              </span>
+            )}
+          </div>
+          <h3 className="flex items-center gap-1.5 text-base font-bold text-ink leading-snug">
+            {/* 이름이 길면 이름만 줄이고 지역은 남긴다. */}
+            <span className="truncate">{heading}</span>
+            {city && (
+              <span className="shrink-0">
+                <span className="font-normal text-hint">&gt;</span> {city}
+              </span>
+            )}
           </h3>
-          <p className="text-sm text-caption leading-relaxed line-clamp-2">
-            {bodyWithoutTitle(post.title, post.content)}
-          </p>
+          {post.features.length > 0 && (
+            <p className="text-sm text-body line-clamp-2">
+              {post.features.join(" · ")}
+            </p>
+          )}
+          {body && (
+            <p className="text-sm text-body leading-relaxed line-clamp-2">
+              {body}
+            </p>
+          )}
+          {place && (
+            <p className="text-xs text-caption line-clamp-1">{place}</p>
+          )}
         </div>
         {post.images.length > 0 && (
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[#f1f2f4] md:h-24 md:w-24">
@@ -41,22 +78,6 @@ export default function BoardCard({ post }: { post: BoardPost }) {
           </div>
         )}
       </div>
-
-      <SeatReviewSummary rating={post.rating} features={post.features} />
-
-      {/* 태그 */}
-      {post.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-xs text-body bg-[#f5f5f5] rounded-sm px-2 py-0.5"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
 
       {/* 하단: 작성자 + 날짜 + 조회/댓글 */}
       <div className="flex items-center justify-between text-xs text-caption pt-1">

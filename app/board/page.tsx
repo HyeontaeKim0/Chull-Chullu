@@ -14,7 +14,7 @@ import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: "커뮤니티",
-  description: "직관 후기, 구장 먹거리, 구장 꿀팁을 나누는 야구 커뮤니티입니다.",
+  description: "좌석 후기, 구장 먹거리, 구장 꿀팁을 나누는 야구 커뮤니티입니다.",
   alternates: {
     canonical: "/board",
   },
@@ -40,11 +40,13 @@ export default async function BoardPage({
     : category
       ? allPosts.filter((p) => p.category === category)
       : allPosts;
-  // 구장 필터(태그)는 먹거리에서만 쓴다.
+  // 구장 필터(태그)는 좌석 후기와 먹거리에서만 쓴다.
+  const hasStadiumFilter = category === "seat" || category === "food";
+  const stadiumTag = hasStadiumFilter ? tag : undefined;
   const filteredPosts =
-    category === "food" && tag
+    stadiumTag
       ? byCategory.filter((p) =>
-          getStadiumTags(tag).some((name) => p.tags.includes(name)),
+          getStadiumTags(stadiumTag).some((name) => p.tags.includes(name)),
         )
       : byCategory;
 
@@ -72,13 +74,23 @@ export default async function BoardPage({
     .slice(0, 5)
     .map(([tag]) => tag);
 
+  // 보고 있던 카테고리와 구장을 골라 둔 채로 글쓰기를 연다.
+  const writeParams = new URLSearchParams();
+  if (category && WRITE_CATEGORIES.includes(category)) {
+    writeParams.set("category", category);
+    if (stadiumTag) writeParams.set("tag", stadiumTag);
+  }
+  const writeHref = writeParams.size
+    ? `/board/create?${writeParams}`
+    : "/board/create";
+
   return (
     <div className="flex flex-1 font-sans w-full">
       {/* 모바일: 단일 컬럼 / 데스크탑: 사이드바 + 콘텐츠 */}
       <div className="flex w-full max-w-6xl mx-auto">
         {/* 데스크탑 사이드바 */}
         <div className="hidden md:flex flex-col py-10 px-8 w-[280px] shrink-0">
-          <CreatePostButton />
+          <CreatePostButton href={writeHref} />
           <Suspense>
             <BoardSideFilters
               categories={filterCounts}
@@ -102,11 +114,11 @@ export default async function BoardPage({
               </Suspense>
             </div>
             <div className="shrink-0">
-              <CreatePostButton compact />
+              <CreatePostButton compact href={writeHref} />
             </div>
           </div>
 
-          {category === "food" && (
+          {hasStadiumFilter && (
             <Suspense>
               <StadiumFilter />
             </Suspense>
@@ -119,15 +131,17 @@ export default async function BoardPage({
                 <p className="text-lg font-bold mb-1">
                   {isHot
                     ? "아직 인기 게시글이 없어요"
-                    : category === "food" && tag
+                    : stadiumTag
                       ? "이 구장 후기가 아직 없어요"
                       : "아직 게시글이 없어요"}
                 </p>
                 <p className="text-sm">
                   {isHot
                     ? "게시판에서 글을 읽어보면 순위가 올라가요!"
-                    : category === "food" && tag
-                      ? "먹어 본 음식을 첫 후기로 남겨 보세요!"
+                    : stadiumTag
+                      ? category === "seat"
+                        ? "앉아 본 자리를 첫 후기로 남겨 보세요!"
+                        : "먹어 본 음식을 첫 후기로 남겨 보세요!"
                       : "첫 번째 글을 작성해보세요!"}
                 </p>
               </div>

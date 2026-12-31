@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bodyWithoutTitle,
   matchTag,
+  placeLine,
   ticketStadium,
   titleFromContent,
   toPostTags,
@@ -50,5 +51,13 @@ describe("티켓에서 채우는 값", () => {
       "구장",
       "가".repeat(20),
     ]);
+  });
+});
+
+describe("장소 줄", () => {
+  it("구장 이름만 도시로 줄여 한 줄로 잇는다", () => {
+    expect(placeLine(["대구삼성라이온즈파크", "블루존 3"])).toBe(
+      "대구 · 블루존 3",
+    );
   });
 });
