@@ -64,7 +64,9 @@ export async function getAdminUsers({
         nickname: true,
         image: true,
         role: true,
+        team: true,
         emailVerified: true,
+        accounts: { select: { provider: true }, take: 1 },
         _count: {
           select: {
             boardPosts: true,
@@ -104,7 +106,13 @@ export async function getAdminPosts({
         likeCount: true,
         createdAt: true,
         author: {
-          select: { email: true, nickname: true },
+          select: {
+            id: true,
+            email: true,
+            nickname: true,
+            role: true,
+            team: true,
+          },
         },
         _count: {
           select: { comments: { where: { deletedAt: null } } },

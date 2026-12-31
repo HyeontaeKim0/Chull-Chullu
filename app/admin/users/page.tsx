@@ -1,5 +1,7 @@
 import Image from "next/image";
+import AccountLabel from "@/components/auth/AccountLabel";
 import { getAdminUsers } from "@/lib/admin/adminService";
+import { getDisplayName } from "@/lib/utils/anonymousName";
 import { DeleteButton, RoleToggleButton } from "./UserActions";
 
 export const dynamic = "force-dynamic";
@@ -35,68 +37,83 @@ export default async function AdminUsersPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">
-              {users.map((user) => (
-                <tr key={user.id} className="hover:bg-neutral-50 transition-colors">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      {user.image ? (
-                        <Image
-                          src={user.image}
-                          alt=""
-                          width={28}
-                          height={28}
-                          className="rounded-full"
-                        />
-                      ) : (
-                        <div className="w-7 h-7 rounded-full bg-neutral-200 flex items-center justify-center text-xs text-neutral-400">
-                          ?
-                        </div>
-                      )}
-                      <span className="text-neutral-700 font-medium">
-                        {user.nickname || user.name || "—"}
+              {users.map((user) => {
+                // 카카오 계정은 이름과 이메일이 없어 게시판에 보이는 이름을 쓴다.
+                const displayName =
+                  user.nickname ||
+                  user.name ||
+                  getDisplayName({
+                    userId: user.id,
+                    role: user.role,
+                    team: user.team,
+                  });
+
+                return (
+                  <tr key={user.id} className="hover:bg-neutral-50 transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        {user.image ? (
+                          <Image
+                            src={user.image}
+                            alt=""
+                            width={28}
+                            height={28}
+                            className="rounded-full"
+                          />
+                        ) : (
+                          <div className="w-7 h-7 rounded-full bg-neutral-200 flex items-center justify-center text-xs text-neutral-400">
+                            ?
+                          </div>
+                        )}
+                        <span className="text-neutral-700 font-medium">
+                          {displayName}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-neutral-500 text-xs">
+                      <AccountLabel
+                        provider={user.accounts[0]?.provider}
+                        email={user.email}
+                      />
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span
+                        className={`inline-block rounded-sm px-2 py-0.5 text-xs font-semibold ${
+                          user.role === "ADMIN"
+                            ? "bg-neutral-100 text-[#000000]"
+                            : "bg-neutral-100 text-neutral-500"
+                        }`}
+                      >
+                        {user.role === "ADMIN" ? "관리자" : "유저"}
                       </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-neutral-500 text-xs">
-                    {user.email}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <span
-                      className={`inline-block rounded-sm px-2 py-0.5 text-xs font-semibold ${
-                        user.role === "ADMIN"
-                          ? "bg-neutral-100 text-[#000000]"
-                          : "bg-neutral-100 text-neutral-500"
-                      }`}
-                    >
-                      {user.role === "ADMIN" ? "관리자" : "유저"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-center text-neutral-600">
-                    {user._count.boardPosts}
-                  </td>
-                  <td className="px-4 py-3 text-center text-neutral-600">
-                    {user._count.boardComments}
-                  </td>
-                  <td className="px-4 py-3 text-center text-xs text-neutral-400">
-                    {user.emailVerified
-                      ? new Date(user.emailVerified).toLocaleDateString("ko-KR")
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-center gap-1">
-                      <RoleToggleButton
-                        userId={user.id}
-                        currentRole={user.role}
-                      />
-                      <DeleteButton
-                        id={user.id}
-                        type="user"
-                        label={user.email ?? user.id}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="px-4 py-3 text-center text-neutral-600">
+                      {user._count.boardPosts}
+                    </td>
+                    <td className="px-4 py-3 text-center text-neutral-600">
+                      {user._count.boardComments}
+                    </td>
+                    <td className="px-4 py-3 text-center text-xs text-neutral-400">
+                      {user.emailVerified
+                        ? new Date(user.emailVerified).toLocaleDateString("ko-KR")
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-center gap-1">
+                        <RoleToggleButton
+                          userId={user.id}
+                          currentRole={user.role}
+                        />
+                        <DeleteButton
+                          id={user.id}
+                          type="user"
+                          label={user.email ?? displayName}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

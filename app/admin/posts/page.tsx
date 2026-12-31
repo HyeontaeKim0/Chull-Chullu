@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAdminPosts } from "@/lib/admin/adminService";
+import { getDisplayName } from "@/lib/utils/anonymousName";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 import { DeleteButton } from "../users/UserActions";
 
@@ -95,7 +96,13 @@ export default async function AdminPostsPage({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs text-neutral-400">
-                    {post.author.nickname || post.author.email}
+                    {post.author.nickname ||
+                      post.author.email ||
+                      getDisplayName({
+                        userId: post.author.id,
+                        role: post.author.role,
+                        team: post.author.team,
+                      })}
                   </td>
                   <td className="px-4 py-3 text-center text-neutral-600">
                     {post.viewCount}
