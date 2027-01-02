@@ -31,6 +31,7 @@ export const SEAT_FEATURE_GROUPS = [
 
 export const SEAT_FEATURES = SEAT_FEATURE_GROUPS.flatMap((g) => g.features);
 
+/** 좋았던 점과 아쉬웠던 점에서 각각 고를 수 있는 개수 */
 export const SEAT_FEATURES_MAX = 3;
 
 export const RATINGS = [1, 2, 3, 4, 5];

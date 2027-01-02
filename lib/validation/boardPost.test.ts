@@ -1,3 +1,4 @@
+import { SEAT_FEATURE_GROUPS } from "@/lib/board/seatReview";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BOARD_POST_CONTENT_MAX,
@@ -38,7 +39,7 @@ describe("validateBoardPostBody", () => {
     expect(validateBoardPostBody(legacy, { allowLegacy: true })).toBeNull();
   });
 
-  it("자리 후기는 내용 없이도 평점이 있으면 받고, 특징은 3개까지다", () => {
+  it("자리 후기는 내용 없이도 평점이 있으면 받고, 특징은 좋았던 점·아쉬웠던 점 각각 3개까지다", () => {
     const seat = { ...valid, category: "seat", content: "", rating: 4 };
     expect(validateBoardPostBody(seat)).toBeNull();
     expect(validateBoardPostBody({ ...seat, rating: 6 })).toBe(
@@ -46,6 +47,16 @@ describe("validateBoardPostBody", () => {
     );
     expect(
       validateBoardPostBody({ ...seat, features: ["없는 특징"] }),
+    ).not.toBeNull();
+    const [good, bad] = SEAT_FEATURE_GROUPS.map((g) => g.features);
+    expect(
+      validateBoardPostBody({
+        ...seat,
+        features: [...good.slice(0, 3), ...bad.slice(0, 3)],
+      }),
+    ).toBeNull();
+    expect(
+      validateBoardPostBody({ ...seat, features: good.slice(0, 4) }),
     ).not.toBeNull();
     expect(
       normalizeBoardPostBody({ ...valid, rating: 5, features: ["파울볼 조심"] }),
