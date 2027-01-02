@@ -91,8 +91,8 @@ export default function BoardDetailClient({
           onDelete={deleteModalState.open}
         />
       )}
-      {/* 좌석 후기의 태그(구장·경기·좌석)는 사진 위에 이미 보인다. */}
-      {seatRating == null && <PostTags post={post} editor={editor} />}
+      {/* 좌석 후기의 태그(구장·경기·좌석)는 위에 이미 보이고, 수정은 구장·좌석 칸에서 한다. */}
+      {post.category !== "seat" && <PostTags post={post} editor={editor} />}
       {!isAuthor && !editor.isEditing && post.author.role !== "ADMIN" && (
         <div className="flex justify-end">
           <ReportBlockButton postId={post.id} currentUserId={currentUserId} />

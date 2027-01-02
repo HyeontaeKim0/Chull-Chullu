@@ -1,7 +1,17 @@
 import { useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
-import { titleFromContent } from "@/lib/board/postFields";
+import {
+  seatParts,
+  titleFromContent,
+  toPostTags,
+} from "@/lib/board/postFields";
+import {
+  parseSeat,
+  seatLabelOf,
+  stadiumByTag,
+  zonesOf,
+} from "@/lib/board/seatPick";
 import { addTag } from "@/lib/utils/postTags";
 
 /** 글 수정 모드의 입력값과 저장·취소 동작. */
@@ -18,6 +28,19 @@ export function usePostEditor(post: BoardPostDetail) {
   const [rating, setRating] = useState(post.rating);
   const [features, setFeatures] = useState<string[]>(post.features);
   const isSeat = post.category === "seat";
+  // 좌석 후기의 태그는 직접 고치지 않고 구장·좌석 칸에서 만든다.
+  const parts = seatParts(post.tags);
+  const firstStadium = stadiumByTag(parts.stadium)?.name ?? "";
+  const firstSeat = parseSeat(firstStadium, parts.seat ?? "");
+  const [stadium, setStadium] = useState<string>(firstStadium);
+  const [seat, setSeat] = useState(firstSeat);
+  const sameStadium = stadium === firstStadium;
+  // 목록에 없는 좌석 이름(직접 적었던 글)은 새로 고르기 전까지 그대로 둔다.
+  const keptSeat =
+    sameStadium && zonesOf(stadium) && !firstSeat.zoneName && !seat.zoneName
+      ? (parts.seat ?? "")
+      : "";
+  const seatLabel = keptSeat || seatLabelOf(stadium, seat);
   const [tagInput, setTagInput] = useState("");
 
   const onTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -36,21 +59,32 @@ export function usePostEditor(post: BoardPostDetail) {
     setImages(post.images ?? []);
     setRating(post.rating);
     setFeatures(post.features);
+    setStadium(firstStadium);
+    setSeat(firstSeat);
     setTagInput("");
     setIsEditing(false);
   };
 
   // 본문 첫 줄로 만든 제목이면 제목 칸 없이 본문을 따라간다. 따로 쓴 제목은 그대로 고칠 수 있다.
-  const hasOwnTitle = post.title !== titleFromContent(post.content);
+  // 좌석 후기는 제목 칸 없이 본문 첫 줄, 본문이 없으면 좌석 이름이 제목이다.
+  const hasOwnTitle = !isSeat && post.title !== titleFromContent(post.content);
   const nextTitle = hasOwnTitle
     ? title
-    : titleFromContent(content) || (isSeat ? post.title : "");
-  const hasBody = isSeat || !!content.trim();
-  const canSave =
-    !isSaving && !!nextTitle.trim() && hasBody && !!category;
+    : titleFromContent(content) || (isSeat ? seatLabel : "");
+  const isFilled = isSeat ? !!stadium && !!seatLabel : !!content.trim();
+  const canSave = !isSaving && !!nextTitle.trim() && isFilled && !!category;
+
+  // 구장을 바꾸면 그 구장에서 본 경기 태그는 뺀다.
+  const nextTags = isSeat
+    ? toPostTags([
+        sameStadium ? parts.stadium : stadium,
+        ...(sameStadium ? parts.match : []),
+        seatLabel,
+      ])
+    : tags;
 
   const save = async () => {
-    if (!nextTitle.trim() || !hasBody || !category) return;
+    if (!nextTitle.trim() || !isFilled || !category) return;
     setIsSaving(true);
 
     try {
@@ -61,7 +95,7 @@ export function usePostEditor(post: BoardPostDetail) {
           category,
           title: nextTitle,
           content,
-          tags,
+          tags: nextTags,
           images,
           rating,
           features,
@@ -90,6 +124,11 @@ export function usePostEditor(post: BoardPostDetail) {
     startEdit: () => setIsEditing(true),
     cancel,
     save,
+    stadium,
+    setStadium,
+    seat,
+    setSeat,
+    keptSeat,
     category,
     setCategory,
     title,
