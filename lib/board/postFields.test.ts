@@ -1,21 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   bodyWithoutTitle,
-  matchTag,
   placeLine,
   seatParts,
-  ticketStadium,
   titleFromContent,
   toPostTags,
 } from "@/lib/board/postFields";
-
-const game = {
-  date: "2026-06-14",
-  home: "samsung",
-  away: "kia",
-  homeScore: 5,
-  awayScore: 3,
-};
 
 describe("제목", () => {
   it("본문의 첫 줄을 제목으로 쓰고, 길면 줄인다", () => {
@@ -32,21 +22,7 @@ describe("제목", () => {
   });
 });
 
-describe("티켓에서 채우는 값", () => {
-  it("구장과 경기 결과를 태그로 만든다", () => {
-    expect(ticketStadium(game)).toBe("대구삼성라이온즈파크");
-    expect(matchTag(game)).toBe("6.14 KIA 3:5 삼성");
-  });
-
-  it("2026시즌의 잠실 경기는 잠실야구장이다", () => {
-    expect(ticketStadium({ home: "lg", date: "2026-06-14" })).toBe(
-      "잠실야구장",
-    );
-    expect(ticketStadium({ home: "lg", date: "2027-04-01" })).toBe(
-      "서울올림픽주경기장",
-    );
-  });
-
+describe("태그", () => {
   it("빈 값과 겹치는 값은 빼고 20자로 자른다", () => {
     expect(toPostTags(["", "#구장", "구장 ", "가".repeat(25)])).toEqual([
       "구장",

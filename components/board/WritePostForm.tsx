@@ -5,26 +5,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import PostImagePicker from "@/components/board/PostImagePicker";
 import SeatReviewFields from "@/components/board/SeatReviewFields";
 import {
-  matchTag,
   TIP_TYPES,
   titleFromContent,
   toPostTags,
 } from "@/lib/board/postFields";
-import { EMPTY_SEAT, seatLabelOf, zonesOf } from "@/lib/board/seatPick";
+import { EMPTY_SEAT, seatLabelOf } from "@/lib/board/seatPick";
 import { FIELD, SeatPicker, StadiumSelect } from "./SeatPicker";
 import ShopSearch from "./ShopSearch";
-import type { TicketData } from "@/lib/tickets/ticket";
 import {
   BOARD_CATEGORY_LABELS,
   WRITE_CATEGORIES,
 } from "@/lib/utils/BoardCategories";
-import { getMapQuery, getStadiumByTeam, STADIUMS } from "@/lib/utils/stadiums";
-import type { TeamCode } from "@/lib/utils/teams";
-
-export type WriteTicket = Pick<
-  TicketData,
-  "id" | "date" | "home" | "away" | "homeScore" | "awayScore" | "seat"
->;
+import { getMapQuery, STADIUMS } from "@/lib/utils/stadiums";
 
 const PLACEHOLDERS: Record<string, string> = {
   seat: "한마디 (안 써도 돼요)",
@@ -33,7 +25,7 @@ const PLACEHOLDERS: Record<string, string> = {
   free: "하고 싶은 이야기를 적어 주세요",
 };
 
-export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
+export default function WritePostForm() {
   const router = useRouter();
   // /board/create?category=food&tag=대구삼성라이온즈파크 처럼 미리 채워서 들어올 수 있다.
   const params = useSearchParams();
@@ -44,7 +36,6 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
   const [stadium, setStadium] = useState<string>(
     () => STADIUMS.find((s) => s.name === params.get("tag"))?.name ?? "",
   );
-  const [ticketId, setTicketId] = useState("");
   const [shop, setShop] = useState("");
   const [tipType, setTipType] = useState("");
   const [seat, setSeat] = useState(EMPTY_SEAT);
@@ -54,11 +45,9 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
   const [images, setImages] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const ticket = tickets.find((t) => t.id === ticketId);
   const isSeat = category === "seat";
   const needsStadium = isSeat || category === "food" || category === "info";
   const picked = STADIUMS.find((s) => s.name === stadium);
-  const zones = zonesOf(stadium);
   const seatLabel = seatLabelOf(stadium, seat);
   const isValid =
     !!category &&
@@ -66,19 +55,10 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
     (!needsStadium || !!stadium) &&
     (category !== "info" || !!tipType);
 
-  const selectTicket = (id: string) => {
-    setTicketId(id);
-    const next = tickets.find((t) => t.id === id);
-    if (!next) return;
-    const home = getStadiumByTeam(next.home as TeamCode);
-    if (home) setStadium(home.name);
-    setSeat((prev) => ({ ...prev, manual: next.seat.slice(0, 20) }));
-  };
-
   /** 지금 카테고리의 칸만 태그로 남긴다. 다른 카테고리에서 고른 값은 버린다. */
   const buildTags = () => {
     if (isSeat) {
-      return toPostTags([stadium, ticket ? matchTag(ticket) : "", seatLabel]);
+      return toPostTags([stadium, seatLabel]);
     }
     if (category === "food") return toPostTags([stadium, shop]);
     if (category === "info") return toPostTags([stadium, tipType]);
@@ -172,31 +152,9 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
             ))}
           </div>
 
-          {isSeat && tickets.length > 0 && (
-            <label className="flex flex-col gap-2 text-sm font-bold text-body">
-              내 티켓
-              <select
-                value={ticketId}
-                onChange={(e) => selectTicket(e.target.value)}
-                className={`${FIELD} select-arrow font-normal`}
-              >
-                <option value="">티켓 없이 쓰기</option>
-                {tickets.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {matchTag(t)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
 
           {needsStadium && stadiumField}
 
-          {isSeat && ticket?.seat && zones && (
-            <p className="-mb-3 text-xs text-caption">
-              티켓에 적은 좌석: {ticket.seat}
-            </p>
-          )}
           {isSeat && (
             <SeatPicker stadium={stadium} pick={seat} onPick={setSeat} />
           )}

@@ -121,7 +121,11 @@ export function usePostEditor(post: BoardPostDetail) {
     isSaving,
     canSave,
     hasOwnTitle,
-    startEdit: () => setIsEditing(true),
+    // 수정 버튼은 글 아래에 있어서, 그대로 두면 수정 화면의 중간이 보인다.
+    startEdit: () => {
+      setIsEditing(true);
+      window.scrollTo(0, 0);
+    },
     cancel,
     save,
     stadium,
