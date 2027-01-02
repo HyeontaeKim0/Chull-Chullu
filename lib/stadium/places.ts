@@ -87,3 +87,28 @@ export function floorsOf(places: Pick<KakaoPlace, "id" | "place_name">[]) {
     (a, b) => floorOrder(a) - floorOrder(b),
   );
 }
+
+/** 매장 이름에 검색어가 들어 있는 곳만 남긴다. 띄어쓰기와 대소문자는 보지 않는다. */
+export function matchShops<T extends { place_name: string }>(
+  places: T[],
+  query: string,
+) {
+  const plain = (text: string) => text.replace(/\s/g, "").toLowerCase();
+  return places.filter((p) => plain(p.place_name).includes(plain(query)));
+}
+
+// 구장 매장의 지점명에 붙는 말. 글의 구장 태그와 겹쳐서 뺀다.
+const BRANCH_RE =
+  /(라이온즈|이글스|타이거즈|랜더스|위즈|다이노스|자이언츠|파크|스카이돔|스타디움|야구장|볼파크|챔피언스|필드).*점$/;
+
+/** 검색 결과의 매장 이름을 태그로 줄인다. "노랑통닭 창원NC파크점" → "노랑통닭". 1루·3루는 남긴다. */
+export function shopTag(placeName: string) {
+  return placeName
+    .split(/\s+/)
+    .map((word, i) =>
+      i > 0 && BRANCH_RE.test(word) ? (word.match(/[13]루/)?.[0] ?? "") : word,
+    )
+    .filter(Boolean)
+    .join(" ")
+    .slice(0, 20);
+}

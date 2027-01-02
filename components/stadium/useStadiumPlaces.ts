@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPlaceSearch, loadSdk, type KakaoPlace } from "@/lib/kakao/maps";
-import {
-  distanceMeters,
-  SURROUND_OFFSETS,
-  type Place,
-} from "@/lib/stadium/places";
+import { loadSdk } from "@/lib/kakao/maps";
+import { findStadiumPoint, searchStadiumShops } from "@/lib/kakao/stadiumPlaces";
+import type { Place } from "@/lib/stadium/places";
 
 /**
  * 구장 지도와 그 둘레의 맛집을 카카오에서 불러온다. 좌표를 직접 갖지 않고
@@ -43,18 +40,11 @@ export function useStadiumPlaces(
     loadSdk(key)
       .then(async (maps) => {
         if (cancelled || !mapEl.current) return;
-        const run = createPlaceSearch(maps);
-
-        const stadiums = await run(stadiumName, {}, false);
+        const point = await findStadiumPoint(maps, stadiumName);
         if (cancelled || !mapEl.current) return;
-        if (stadiums.length === 0) return setFailed(true);
+        if (!point) return setFailed(true);
 
-        // 이름이 정확히 같은 장소를 우선한다(비슷한 이름이 여러 곳 잡히는 구장 대비).
-        const main =
-          stadiums.find((place) => place.place_name === stadiumName) ??
-          stadiums[0];
-        const lat = Number(main.y);
-        const lng = Number(main.x);
+        const { lat, lng } = point;
         const center = new maps.LatLng(lat, lng);
         const map = new maps.Map(mapEl.current, { center, level: 4 });
         new maps.Marker({ map, position: center, title: stadiumName });
@@ -118,51 +108,7 @@ export function useStadiumPlaces(
           }
         };
 
-        const byId = new Map<string, Place>();
-        const add = (data: KakaoPlace[]) => {
-          for (const place of data) {
-            byId.set(place.id, {
-              ...place,
-              meters: distanceMeters(
-                lat,
-                lng,
-                Number(place.y),
-                Number(place.x),
-              ),
-            });
-          }
-          if (!cancelled) {
-            setPlaces([...byId.values()].sort((a, b) => a.meters - b.meters));
-          }
-        };
-
-        add(
-          await run(
-            "맛집",
-            {
-              location: center,
-              radius: 1000,
-              sort: maps.services.SortBy.DISTANCE,
-              size: 15,
-            },
-            true,
-          ),
-        );
-        for (const [dLat, dLng] of SURROUND_OFFSETS) {
-          if (cancelled) return;
-          add(
-            await run(
-              "맛집",
-              {
-                location: new maps.LatLng(lat + dLat, lng + dLng),
-                radius: 400,
-                sort: maps.services.SortBy.DISTANCE,
-                size: 15,
-              },
-              false,
-            ),
-          );
-        }
+        await searchStadiumShops(maps, point, setPlaces, () => cancelled);
       })
       .catch(() => !cancelled && setFailed(true));
 
