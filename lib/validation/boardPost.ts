@@ -1,5 +1,6 @@
 import {
   RATINGS,
+  SEAT_FEATURE_GROUPS,
   SEAT_FEATURES,
   SEAT_FEATURES_MAX,
 } from "@/lib/board/seatReview";
@@ -49,10 +50,14 @@ export function validateBoardPostBody(
     }
     const features = body.features ?? [];
     if (
-      features.length > SEAT_FEATURES_MAX ||
-      features.some((feature) => !SEAT_FEATURES.includes(feature))
+      features.some((feature) => !SEAT_FEATURES.includes(feature)) ||
+      SEAT_FEATURE_GROUPS.some(
+        (group) =>
+          features.filter((f) => group.features.includes(f)).length >
+          SEAT_FEATURES_MAX,
+      )
     ) {
-      return `특징은 ${SEAT_FEATURES_MAX}개까지 고를 수 있습니다.`;
+      return `좋았던 점과 아쉬웠던 점은 각각 ${SEAT_FEATURES_MAX}개까지 고를 수 있습니다.`;
     }
   }
 

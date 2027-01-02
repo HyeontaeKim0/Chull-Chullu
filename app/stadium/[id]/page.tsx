@@ -36,8 +36,9 @@ export default async function StadiumPage({
   if (!stadium) notFound();
 
   const viewerId = (await auth())?.user?.id;
+  // 먹거리 안내 화면이라 좌석 후기 등 다른 카테고리 글은 빼고 보여 준다.
   const posts = presentBoardPosts(
-    await getBoardPosts(undefined, getStadiumTags(stadium.name), viewerId),
+    await getBoardPosts("food", getStadiumTags(stadium.name), viewerId),
   );
   const writeHref = `/board/create?category=food&tag=${encodeURIComponent(stadium.name)}`;
 
