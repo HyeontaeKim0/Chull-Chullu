@@ -5,6 +5,8 @@ import {
   floorOf,
   floorOrder,
   floorsOf,
+  matchShops,
+  shopTag,
   stadiumSpot,
   walkMinutes,
 } from "@/lib/stadium/places";
@@ -91,5 +93,20 @@ describe("directionsUrl", () => {
     expect(url).toBe(
       `https://map.kakao.com/link/from/${encodeURIComponent("서울 구장")},37.5,127.07/to/${encodeURIComponent("치킨 맥주")},37.51,127.08`,
     );
+  });
+});
+
+describe("글쓰기의 매장 검색", () => {
+  it("띄어쓰기와 대소문자를 보지 않고 거른다", () => {
+    const places = [{ place_name: "BHC치킨 2층1루" }, { place_name: "초장집" }];
+    expect(matchShops(places, "bhc 치킨")).toEqual([places[0]]);
+    expect(matchShops(places, "")).toHaveLength(2);
+  });
+
+  it("구장 지점명은 빼고 1루·3루는 남긴다", () => {
+    expect(shopTag("노랑통닭 창원NC파크점")).toBe("노랑통닭");
+    expect(shopTag("보배반점 대구삼성라이온즈파크점")).toBe("보배반점");
+    expect(shopTag("BBQ 고척스카이돔1루점")).toBe("BBQ 1루");
+    expect(shopTag("버터우드커피 3층 3루")).toBe("버터우드커피 3층 3루");
   });
 });

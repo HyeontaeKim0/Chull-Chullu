@@ -11,12 +11,17 @@ import {
   toPostTags,
 } from "@/lib/board/postFields";
 import { SEAT_ZONES } from "@/lib/stadium/seats";
+import ShopSearch from "./ShopSearch";
 import type { TicketData } from "@/lib/tickets/ticket";
 import {
   BOARD_CATEGORY_LABELS,
   WRITE_CATEGORIES,
 } from "@/lib/utils/BoardCategories";
-import { getStadiumByTeam, STADIUMS } from "@/lib/utils/stadiums";
+import {
+  getMapQuery,
+  getStadiumByTeam,
+  STADIUMS,
+} from "@/lib/utils/stadiums";
 import type { TeamCode } from "@/lib/utils/teams";
 
 export type WriteTicket = Pick<
@@ -137,7 +142,10 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
       </span>
       <select
         value={stadium}
-        onChange={(e) => setStadium(e.target.value)}
+        onChange={(e) => {
+          setStadium(e.target.value);
+          setShop("");
+        }}
         className={`${FIELD} select-arrow font-normal`}
       >
         <option value="">구장을 골라 주세요</option>
@@ -278,16 +286,13 @@ export default function WritePostForm({ tickets }: { tickets: WriteTicket[] }) {
           )}
 
           {category === "food" && (
-            <label className="flex flex-col gap-2 text-sm font-bold text-body">
-              매장 이름
-              <input
-                value={shop}
-                onChange={(e) => setShop(e.target.value)}
-                maxLength={20}
-                placeholder="어느 매장이에요?"
-                className={`${FIELD} font-normal`}
-              />
-            </label>
+            <ShopSearch
+              key={stadium}
+              query={picked ? getMapQuery(picked) : ""}
+              value={shop}
+              onChange={setShop}
+              className={FIELD}
+            />
           )}
 
           {category === "info" && (
