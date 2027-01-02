@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { bodyWithoutTitle, placeLine, seatParts } from "@/lib/board/postFields";
+import { SEAT_FEATURE_GROUPS } from "@/lib/board/seatReview";
 import { getOptimizedCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 import { getStadiumTags, STADIUMS } from "@/lib/utils/stadiums";
@@ -48,10 +49,32 @@ export default function BoardCard({ post }: { post: BoardPost }) {
               </span>
             )}
           </h3>
+          {/* 좋았던 점과 아쉬웠던 점을 한 줄씩, 첫 항목과 나머지 개수만 보여 준다. */}
           {post.features.length > 0 && (
-            <p className="text-sm text-body line-clamp-2">
-              {post.features.join(" · ")}
-            </p>
+            <div className="mt-px flex flex-col gap-1">
+              {SEAT_FEATURE_GROUPS.map((group) => {
+                const picked = post.features.filter((f) =>
+                  group.features.includes(f),
+                );
+                if (picked.length === 0) return null;
+                return (
+                  <p
+                    key={group.label}
+                    className="flex items-baseline gap-1.5 text-[13px] text-body"
+                  >
+                    <span className="shrink-0 text-[11px] font-bold text-caption">
+                      {group.good ? "좋아요" : "아쉬워"}
+                    </span>
+                    <span className="truncate">{picked[0]}</span>
+                    {picked.length > 1 && (
+                      <span className="shrink-0 text-[11px] text-caption">
+                        외 {picked.length - 1}개
+                      </span>
+                    )}
+                  </p>
+                );
+              })}
+            </div>
           )}
           {body && (
             <p className="text-sm text-body leading-relaxed line-clamp-2">
